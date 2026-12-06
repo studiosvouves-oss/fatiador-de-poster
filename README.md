@@ -11,15 +11,32 @@ O resultado é um PDF pronto para imprimir em tamanho real. Tudo roda no navegad
 
 ## Recursos
 
-- **Dois modos:** pelo número de folhas (colunas × linhas) ou pelo tamanho final em cm, com a grade calculada sozinha.
-- **Orientação automática:** escolhe retrato ou paisagem pelo que gasta menos folhas.
-- **Margens por lado**, com predefinições (6 mm, 3 mm, base maior) para impressoras que não imprimem até a borda.
-- **Página-mapa** no início do PDF, com a miniatura do pôster e a ordem das folhas.
-- **Folha de teste de escala** com régua de 10 cm, para conferir se a impressora está em 100%.
-- **Reimpressão parcial:** marque só as folhas que quer imprimir.
-- **Prévia de cada folha** antes de gerar o PDF.
-- **Funciona no celular e sem internet** depois do primeiro acesso (PWA).
-- **Português, inglês e espanhol.**
+**Entrada**
+- Imagem (JPG, PNG), **SVG** e **PDF** (moldes de costura, plantas e mapas mantêm a escala real do arquivo).
+- **Faixa de texto**: digite a frase, escolha fonte e cores, e a ferramenta monta a faixa em várias folhas.
+- **Colagem de fotos**: várias fotos viram um painel em grade.
+- Colar imagem com Ctrl+V e arrastar e soltar em qualquer lugar.
+
+**Tamanho e enquadramento**
+- Assistente em 3 passos: o que imprimir, tamanho na parede, papel.
+- Tamanho em cm ou por referência (porta, mesa, parede, pessoa), ou pelo número de folhas.
+- **Comparador de papel**: mostra quantas folhas cada opção gasta (A4, A3, Carta, retrato ou paisagem).
+- **Enquadrar**: girar, escolher proporção, dar zoom e arrastar para escolher o pedaço.
+- Abas **Na parede** (escala com pessoa e sofá) e **Tamanho real** (como um trecho vai sair impresso).
+- Indicador de qualidade: ótima, boa de longe ou vai borrar.
+
+**Impressão e montagem**
+- Margens por lado com predefinições, sobreposição ajustável e guias de encaixe que não aparecem no pôster.
+- Montagem com sobreposição ou **lado a lado sem cola**.
+- Página-mapa, **folha de teste de escala**, número grande no verso e régua de 5 cm na margem.
+- **Pula folhas em branco** e permite reimprimir só algumas folhas.
+- **Economia de tinta**: troca um fundo liso por branco.
+- **Efeito retícula** (pontos pretos ou coloridos) para murais grandes com imagens de baixa resolução.
+
+**Exportar e compartilhar**
+- PDF pronto para imprimir ou **folhas como imagens (ZIP)** para levar à gráfica.
+- **Salvar e abrir projeto** e **link com os ajustes**.
+- Funciona no celular e **sem internet** depois do primeiro acesso (PWA). Português, inglês e espanhol.
 
 ## Como usar
 
@@ -39,6 +56,15 @@ O resultado é um PDF pronto para imprimir em tamanho real. Tudo roda no navegad
 1. A folha **1-1** (canto superior esquerdo) fica inteira.
 2. Nas demais, corte a borda branca da **esquerda** e do **topo** na beira da imagem.
 3. Alinhe a beira cortada com as marquinhas da folha vizinha e cole.
+
+## Desenvolvimento
+
+É um único `index.html`, sem etapa de build. O teste ponta a ponta fica em `tests/test_tool.py` e roda automaticamente no GitHub Actions a cada mudança:
+
+```bash
+pip install playwright pypdf && playwright install chromium
+python tests/test_tool.py
+```
 
 ## Licença
 
