@@ -3,225 +3,392 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e6007e">
 <title>Fatiador de pôster</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: gráfica rápida, direta, sem enfeite — ferramenta de trabalho
    IDEA: a mesa de corte da gráfica: folha, marcas de registro, faixa de cola
-   PICTURE: a própria imagem do cliente com a grade e as faixas de sobreposição em magenta
+   PICTURE: a imagem com a grade e as faixas de sobreposição em magenta; folhas em miniatura
    COLOUR and TYPE: papel branco, tinta preta, magenta de registro #e6007e; Archivo
-   LAYOUT: controles numa coluna à esquerda, prévia grande à direita, instruções embaixo */
+   LAYOUT: controles numa coluna à esquerda, prévia grande à direita, folhas e instruções embaixo */
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#131314);--card:light-dark(#fff,#1d1d1f);--ink:light-dark(#121212,#f1f1ef);--mut:light-dark(#5d5d5a,#a6a6a2);--line:light-dark(#dcdcd7,#34343a);--mag:#e6007e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1320px;margin:0 auto}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
-h1 span{display:inline-block;width:.55em;height:.55em;border:3px solid var(--mag);border-radius:50%;margin-left:.25em;position:relative;top:-.05em}
-.sub{color:var(--mut);margin:0;max-width:62ch}
-.main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px;margin-top:22px}
-.panel,.view{background:var(--card);border:1px solid var(--line);border-radius:10px}
-.panel{padding:18px;display:flex;flex-direction:column;gap:14px;align-self:start}
-.drop{border:2px dashed var(--line);border-radius:8px;padding:16px;text-align:center;cursor:pointer;color:var(--mut);transition:border-color .15s}
+h1 .dot{display:inline-block;width:.55em;height:.55em;border:3px solid var(--mag);border-radius:50%;margin-left:.25em;position:relative;top:-.05em}
+h2{font-size:20px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0;max-width:64ch;text-wrap:pretty}
+.lang{display:flex;gap:4px}.lang button{min-height:40px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;margin-top:20px}
+.panel,.view,.sheets{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.panel{padding:18px;display:flex;flex-direction:column;gap:13px;align-self:start}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;cursor:pointer;color:var(--mut);transition:border-color .15s}
 .drop.on,.drop:hover{border-color:var(--mag);color:var(--ink)}
 .drop b{display:block;color:var(--ink);font-size:17px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+label.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;cursor:pointer}
+label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--mag)}
 input,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+.row4 input{padding:9px 6px;text-align:center}
 input:focus,select:focus,button:focus-visible,.drop:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:44px;border-radius:0;background:transparent;color:var(--ink);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:4px}
+.hide{display:none!important}
 .stats{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px;font-size:15px}
-.stats div{display:flex;justify-content:space-between;gap:10px}.stats b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats div{display:flex;justify-content:space-between;gap:10px}.stats b{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .big{font-size:26px;font-weight:800;line-height:1.1}
-.warn{color:var(--mag);font-size:14px;min-height:1em}
+.warn{color:var(--mag);font-size:14px}.warn:empty{display:none}
 button{font:700 17px Archivo,sans-serif;min-height:50px;border:0;border-radius:8px;background:var(--mag);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px;min-height:44px}
 button:disabled{opacity:.55;cursor:wait}
+.msg{color:var(--mut);font-size:14px}.msg:empty{display:none}
 .view{padding:14px;display:flex;flex-direction:column;gap:8px}
-.fig{position:relative;min-height:420px;flex:1}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
-.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut)}
+.fig{position:relative;min-height:440px;flex:1}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
 .leg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:2px}
-.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:6px}
-.how h2{font-size:20px;margin:0 0 8px}
-.how ol{margin:0;padding-left:1.2em;color:var(--mut)}.how li{margin-bottom:6px}.how li b{color:var(--ink)}
-@media(max-width:820px){.main,.how{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
+.sheets{margin-top:24px;padding:16px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.shead p{margin:0;color:var(--mut);font-size:14px}.shead div{display:flex;gap:8px}
+.grid{display:grid;gap:12px;overflow-x:auto;padding-bottom:4px}
+.sh{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:6px;padding:4px}
+.sh canvas{width:100%;max-width:120px;box-shadow:0 1px 4px #0003;border-radius:2px;background:#fff}
+.sh.off canvas{opacity:.25}.sh span{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.sh input{width:18px;height:18px;min-height:0;accent-color:var(--mag)}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.how ol{margin:0;padding-left:1.2em;color:var(--mut)}.how li{margin-bottom:6px;text-wrap:pretty}.how li b{color:var(--ink)}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}footer a{color:var(--ink)}
+@media(max-width:860px){.main,.how{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="band">
-  <h1>Fatiador de pôster<span></span></h1>
-  <p class="sub">Divide uma imagem em várias folhas, já com margem de impressora e faixa de sobreposição para colar uma folha sobre a outra. Gera um PDF pronto para imprimir em tamanho real. A imagem não sai do seu computador.</p>
+  <div class="top">
+    <div><h1><span data-i="title">Fatiador de pôster</span><span class="dot"></span></h1>
+    <p class="sub" data-i="sub"></p></div>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button data-l="pt">PT</button><button data-l="en">EN</button><button data-l="es">ES</button>
+    </div>
+  </div>
 
   <div class="main">
     <div class="panel">
-      <div class="drop" id="drop" tabindex="0" role="button"><b>Arraste a imagem aqui</b>ou clique para escolher (JPG, PNG)</div>
+      <div class="drop" id="drop" tabindex="0" role="button"><b data-i="drop_b"></b><span data-i="drop_s"></span></div>
       <input type="file" id="file" accept="image/*" hidden>
-      <div class="row">
-        <label>Colunas (horizontal)<input id="cols" type="number" min="1" max="20" value="4"></label>
-        <label>Linhas (vertical)<input id="rows" type="number" min="1" max="20" value="3"></label>
+      <div class="seg" role="group"><button id="mSheets" data-i="mode_sheets"></button><button id="mSize" data-i="mode_size"></button></div>
+      <div class="row" id="boxSheets">
+        <label><span data-i="cols"></span><input id="cols" type="number" min="1" max="30" value="4" inputmode="numeric"></label>
+        <label><span data-i="rows"></span><input id="rows" type="number" min="1" max="30" value="3" inputmode="numeric"></label>
+      </div>
+      <div class="row hide" id="boxSize">
+        <label><span data-i="tw"></span><input id="tw" type="number" min="5" max="1000" step="0.5" value="84" inputmode="decimal"></label>
+        <label><span data-i="th"></span><input id="th" type="number" min="5" max="1000" step="0.5" value="89" inputmode="decimal"></label>
       </div>
       <div class="row">
-        <label>Papel<select id="paper"><option>A4</option><option>A3</option><option>Carta</option></select></label>
-        <label>Orientação<select id="orient"><option value="p">Retrato</option><option value="l">Paisagem</option></select></label>
+        <label><span data-i="paper"></span><select id="paper"><option>A4</option><option>A3</option><option value="Letter">Carta / Letter</option></select></label>
+        <label><span data-i="orient"></span><select id="orient"><option value="auto" data-i="o_auto"></option><option value="p" data-i="o_p"></option><option value="l" data-i="o_l"></option></select></label>
       </div>
+      <fieldset>
+        <legend data-i="margins"></legend>
+        <select id="preset" aria-label="preset"><option value="6,6,6,6" data-i="pr_safe"></option><option value="3,3,3,3" data-i="pr_min"></option><option value="3,3,12,3" data-i="pr_bottom"></option><option value="c" data-i="pr_custom"></option></select>
+        <div class="row4">
+          <label><span data-i="mt"></span><input id="mt" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
+          <label><span data-i="mr"></span><input id="mr" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
+          <label><span data-i="mb"></span><input id="mb" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
+          <label><span data-i="ml"></span><input id="ml" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
+        </div>
+      </fieldset>
       <div class="row">
-        <label>Margem da folha (mm)<input id="margin" type="number" min="0" max="30" step="0.5" value="6"></label>
-        <label>Sobreposição (mm)<input id="overlap" type="number" min="0" max="50" step="1" value="12"></label>
+        <label><span data-i="overlap"></span><input id="overlap" type="number" min="0" max="50" step="1" value="12" inputmode="decimal"></label>
+        <label><span data-i="dpi"></span><select id="dpi"><option value="300">300 dpi</option><option value="200">200 dpi</option></select></label>
       </div>
-      <label>Guia de encaixe<select id="guide"><option value="ticks">Marcas só na margem branca (não aparecem)</option><option value="line">Linha tracejada clara sobre a faixa</option><option value="none">Sem guia</option></select></label>
-      <label>Resolução do PDF<select id="dpi"><option value="300">300 dpi (melhor)</option><option value="200">200 dpi (arquivo menor)</option></select></label>
+      <label><span data-i="guide"></span><select id="guide"><option value="ticks" data-i="g_ticks"></option><option value="line" data-i="g_line"></option><option value="none" data-i="g_none"></option></select></label>
+      <label class="chk"><input type="checkbox" id="map" checked><span data-i="map_chk"></span></label>
       <div class="stats">
-        <div><span>Pôster montado</span><b class="big" id="sFinal">–</b></div>
-        <div><span>Folhas</span><b id="sPages">–</b></div>
-        <div><span>Cada quadro impresso</span><b id="sCell">–</b></div>
-        <div><span>Resolução da imagem no pôster</span><b id="sDpi">–</b></div>
+        <div><span data-i="s_final"></span><b class="big" id="sFinal">–</b></div>
+        <div><span data-i="s_pages"></span><b id="sPages">–</b></div>
+        <div><span data-i="s_cell"></span><b id="sCell">–</b></div>
+        <div><span data-i="s_dpi"></span><b id="sDpi">–</b></div>
       </div>
       <div class="warn" id="warn"></div>
-      <button id="go">Gerar PDF</button>
-      <div class="warn" id="msg" style="color:var(--mut)"></div>
+      <button id="go" data-i="gen"></button>
+      <button id="test" class="ghost" data-i="gen_test"></button>
+      <div class="msg" id="msg"></div>
     </div>
 
     <div class="view">
-      <div class="fig"><canvas id="cv"></canvas></div>
-      <div class="leg"><span><i style="background:var(--mag)"></i>divisão entre folhas</span><span><i style="background:rgba(230,0,126,.3)"></i>faixa repetida (fica por baixo na colagem)</span></div>
+      <div class="fig"><canvas id="cv" aria-label="preview"></canvas></div>
+      <div class="leg"><span><i style="background:var(--mag)"></i><span data-i="leg_div"></span></span><span><i style="background:rgba(230,0,126,.3)"></i><span data-i="leg_ov"></span></span><span><i style="background:#8888"></i><span data-i="leg_skip"></span></span></div>
     </div>
+  </div>
+
+  <div class="sheets">
+    <div class="shead"><div style="display:block"><h2 data-i="sheets_h"></h2><p data-i="sheets_hint"></p></div>
+      <div><button class="ghost" id="all" data-i="all"></button><button class="ghost" id="none" data-i="none"></button></div></div>
+    <div class="grid" id="sheetGrid"></div>
   </div>
 </div>
 
 <div class="band how">
-  <div>
-    <h2>Na impressora</h2>
-    <ol>
-      <li>Abra o PDF e imprima em <b>Tamanho real / 100%</b>. Desmarque "Ajustar à página" ou "Reduzir".</li>
-      <li><b>Não use "Sem margens".</b> A margem já está prevista no arquivo; o modo sem margens amplia e corta as bordas.</li>
-      <li>Tipo de papel: <b>Epson Premium Glossy</b> (ou fotográfico brilhante), qualidade alta.</li>
-      <li>Teste primeiro em sulfite comum para conferir o encaixe.</li>
-    </ol>
-  </div>
-  <div>
-    <h2>Na montagem</h2>
-    <ol>
-      <li>Comece pela folha <b>1-1</b> (canto superior esquerdo). Ela fica inteira, sem cortar.</li>
-      <li>Nas demais, corte a borda branca da <b>esquerda</b> e do <b>topo</b> exatamente na beira da imagem, guiando-se pelas marcas de corte.</li>
-      <li>Apoie a folha cortada sobre a faixa da vizinha, alinhando a beira com as <b>marquinhas magenta da margem</b> (em cima e embaixo, ou nas laterais), e cole. Se a imagem tiver detalhe bem na emenda, confira também pelo desenho.</li>
-      <li>Monte linha por linha, da esquerda para a direita. O nome de cada folha (linha-coluna) está impresso na margem de cima.</li>
-    </ol>
-  </div>
+  <div><h2 data-i="how_p_h"></h2><ol data-ih="how_p"></ol></div>
+  <div><h2 data-i="how_m_h"></h2><ol data-ih="how_m"></ol></div>
 </div>
+<footer class="band" data-ih="footer"></footer>
 
 <script>
 {
+const T={
+pt:{title:'Fatiador de pôster',sub:'Divide uma imagem em várias folhas, com margem de impressora e faixa de sobreposição para colar uma folha sobre a outra. Gera um PDF pronto para imprimir em tamanho real. A imagem não sai do seu computador.',
+drop_b:'Arraste a imagem aqui',drop_s:'ou toque para escolher (JPG, PNG)',mode_sheets:'Por nº de folhas',mode_size:'Por tamanho final',cols:'Colunas (horizontal)',rows:'Linhas (vertical)',tw:'Largura final (cm)',th:'Altura final (cm)',
+paper:'Papel',orient:'Orientação',o_auto:'Automática',o_p:'Retrato',o_l:'Paisagem',margins:'Margens da folha (mm)',pr_safe:'Segura: 6 mm em volta',pr_min:'Mínima: 3 mm em volta',pr_bottom:'Base maior: 3 / 3 / 12 / 3 mm',pr_custom:'Personalizada',
+mt:'Topo',mr:'Dir.',mb:'Base',ml:'Esq.',overlap:'Sobreposição (mm)',dpi:'Resolução do PDF',guide:'Guia de encaixe',g_ticks:'Marcas só na margem (não aparecem)',g_line:'Linha tracejada clara sobre a faixa',g_none:'Sem guia',
+map_chk:'Incluir página-mapa da montagem no início',s_final:'Pôster montado',s_pages:'Folhas',s_cell:'Cada quadro impresso',s_dpi:'Resolução da imagem no pôster',
+gen:'Gerar PDF',gen_test:'Baixar folha de teste de escala',gen_n:'Gerando {a} de {b}…',msg_done:'Pronto: {f} ({s} MB). Imprima em tamanho real, 100%.',msg_err:'Não deu para gerar o PDF: ',
+warn_bad:'Margem ou sobreposição grandes demais para esse papel.',warn_low:'Imagem com pouca resolução para esse tamanho: pode sair borrada.',warn_ov:'Sobreposição abaixo de 5 mm deixa pouca margem de erro na colagem.',warn_none:'Nenhuma folha selecionada.',warn_shrink:'O pôster ficou {p}% menor que o tamanho pedido para caber nas folhas.',
+leg_div:'divisão entre folhas',leg_ov:'faixa repetida (fica por baixo)',leg_skip:'folha fora do PDF',sheets_h:'Folhas',sheets_hint:'Desmarque as que não quer imprimir agora, por exemplo para reimprimir só uma que deu errado. Também dá para tocar na prévia.',all:'Todas',none:'Nenhuma',
+how_p_h:'Na impressora',how_p:'<li>Imprima primeiro a <b>folha de teste de escala</b> e meça a régua: precisa dar exatamente 10 cm.</li><li>Imprima em <b>Tamanho real / 100%</b>. Desmarque "Ajustar à página" ou "Reduzir".</li><li><b>Não use "Sem margens".</b> A margem já está prevista no arquivo; esse modo amplia e corta as bordas.</li><li>Nas preferências da impressora, escolha o <b>tipo de papel</b> certo (ex.: fotográfico brilhante) e qualidade alta.</li>',
+how_m_h:'Na montagem',how_m:'<li>Siga a <b>página-mapa</b>. A folha <b>1-1</b> (canto superior esquerdo) fica inteira, sem cortar.</li><li>Nas demais, corte a borda branca da <b>esquerda</b> e do <b>topo</b> exatamente na beira da imagem, guiando-se pelas marcas de corte.</li><li>Alinhe a beira cortada com as <b>marquinhas magenta da margem</b> da folha vizinha e cole. Confira também pelo desenho.</li><li>Monte linha por linha, da esquerda para a direita. No fim, apare a borda externa.</li>',
+footer:'Código aberto (MIT) no <a href="https://github.com/studiosvouves-oss/fatiador-de-poster">GitHub</a>. Funciona sem internet depois do primeiro acesso.',
+pdf_sheet:'Folha',pdf_cut:'cortar:',pdf_left:'esquerda',pdf_top:'topo',pdf_and:'e',pdf_nocut:'folha inicial, não cortar',
+map_title:'Mapa de montagem',map_info:'Pôster montado: {w} x {h} cm   |   {n} folhas ({c} colunas x {r} linhas)',map_l1:'1. Imprima em Tamanho real / 100%, sem "Ajustar à página" e sem "Sem margens".',map_l2:'2. A folha 1-1 fica inteira. Nas outras, corte a borda branca da esquerda e do topo na beira da imagem.',map_l3:'3. Alinhe a beira cortada com as marquinhas da folha vizinha e cole, linha por linha.',
+test_title:'Folha de teste de escala',test_l1:'Meça as réguas: cada uma precisa ter exatamente 100 mm (10 cm).',test_l2:'Se der menos, a impressora está reduzindo: use Tamanho real / 100% e desligue "Ajustar à página".',test_l3:'O retângulo fino marca a área útil com as margens escolhidas. Ele precisa aparecer inteiro no papel.',
+demo1:'Exemplo',demo2:'arraste sua imagem ao lado',cm:'cm'},
+en:{title:'Poster slicer',sub:'Splits an image across several sheets, with printer margins and an overlap strip so each sheet can be glued over the next. Creates a print-ready PDF at actual size. Your image never leaves your computer.',
+drop_b:'Drop your image here',drop_s:'or tap to choose (JPG, PNG)',mode_sheets:'By number of sheets',mode_size:'By final size',cols:'Columns (across)',rows:'Rows (down)',tw:'Final width (cm)',th:'Final height (cm)',
+paper:'Paper',orient:'Orientation',o_auto:'Automatic',o_p:'Portrait',o_l:'Landscape',margins:'Sheet margins (mm)',pr_safe:'Safe: 6 mm all round',pr_min:'Minimum: 3 mm all round',pr_bottom:'Larger bottom: 3 / 3 / 12 / 3 mm',pr_custom:'Custom',
+mt:'Top',mr:'Right',mb:'Bottom',ml:'Left',overlap:'Overlap (mm)',dpi:'PDF resolution',guide:'Alignment guide',g_ticks:'Marks in the margin only (never visible)',g_line:'Light dashed line on the strip',g_none:'No guide',
+map_chk:'Include an assembly map page first',s_final:'Finished poster',s_pages:'Sheets',s_cell:'Each printed panel',s_dpi:'Image resolution on the poster',
+gen:'Create PDF',gen_test:'Download scale test sheet',gen_n:'Creating {a} of {b}…',msg_done:'Done: {f} ({s} MB). Print at actual size, 100%.',msg_err:'Could not create the PDF: ',
+warn_bad:'Margins or overlap are too large for this paper.',warn_low:'Low image resolution for this size: it may print blurry.',warn_ov:'An overlap under 5 mm leaves little room for error when gluing.',warn_none:'No sheets selected.',warn_shrink:'The poster came out {p}% smaller than requested to fit the sheets.',
+leg_div:'sheet boundary',leg_ov:'repeated strip (goes underneath)',leg_skip:'sheet left out of the PDF',sheets_h:'Sheets',sheets_hint:'Untick the ones you do not want to print now, for example to reprint a single sheet. You can also tap the preview.',all:'All',none:'None',
+how_p_h:'At the printer',how_p:'<li>Print the <b>scale test sheet</b> first and measure the ruler: it must be exactly 10 cm.</li><li>Print at <b>Actual size / 100%</b>. Untick "Fit to page" or "Shrink".</li><li><b>Do not use "Borderless".</b> The margin is already in the file; that mode enlarges and crops the edges.</li><li>In the printer preferences, choose the right <b>paper type</b> (e.g. glossy photo) and high quality.</li>',
+how_m_h:'Assembling',how_m:'<li>Follow the <b>map page</b>. Sheet <b>1-1</b> (top left) stays whole, uncut.</li><li>On the others, cut the white border on the <b>left</b> and <b>top</b> exactly at the image edge, using the crop marks.</li><li>Line the cut edge up with the <b>magenta marks in the margin</b> of the neighbouring sheet and glue. Check against the picture too.</li><li>Work row by row, left to right. Trim the outer border at the end.</li>',
+footer:'Open source (MIT) on <a href="https://github.com/studiosvouves-oss/fatiador-de-poster">GitHub</a>. Works offline after the first visit.',
+pdf_sheet:'Sheet',pdf_cut:'cut:',pdf_left:'left',pdf_top:'top',pdf_and:'and',pdf_nocut:'first sheet, do not cut',
+map_title:'Assembly map',map_info:'Finished poster: {w} x {h} cm   |   {n} sheets ({c} columns x {r} rows)',map_l1:'1. Print at Actual size / 100%, without "Fit to page" and without "Borderless".',map_l2:'2. Sheet 1-1 stays whole. On the others, cut the white border on the left and top at the image edge.',map_l3:'3. Line the cut edge up with the marks on the neighbouring sheet and glue, row by row.',
+test_title:'Scale test sheet',test_l1:'Measure the rulers: each must be exactly 100 mm (10 cm).',test_l2:'If shorter, the printer is shrinking: use Actual size / 100% and turn off "Fit to page".',test_l3:'The thin rectangle marks the printable area with your margins. It must appear whole on the paper.',
+demo1:'Example',demo2:'drop your image on the left',cm:'cm'},
+es:{title:'Divisor de póster',sub:'Divide una imagen en varias hojas, con margen de impresora y franja de superposición para pegar una hoja sobre otra. Genera un PDF listo para imprimir a tamaño real. La imagen no sale de tu computadora.',
+drop_b:'Arrastra la imagen aquí',drop_s:'o toca para elegir (JPG, PNG)',mode_sheets:'Por nº de hojas',mode_size:'Por tamaño final',cols:'Columnas (horizontal)',rows:'Filas (vertical)',tw:'Ancho final (cm)',th:'Alto final (cm)',
+paper:'Papel',orient:'Orientación',o_auto:'Automática',o_p:'Vertical',o_l:'Horizontal',margins:'Márgenes de la hoja (mm)',pr_safe:'Segura: 6 mm alrededor',pr_min:'Mínima: 3 mm alrededor',pr_bottom:'Base mayor: 3 / 3 / 12 / 3 mm',pr_custom:'Personalizada',
+mt:'Arriba',mr:'Der.',mb:'Abajo',ml:'Izq.',overlap:'Superposición (mm)',dpi:'Resolución del PDF',guide:'Guía de encaje',g_ticks:'Marcas solo en el margen (no se ven)',g_line:'Línea discontinua clara sobre la franja',g_none:'Sin guía',
+map_chk:'Incluir página-mapa de montaje al inicio',s_final:'Póster montado',s_pages:'Hojas',s_cell:'Cada cuadro impreso',s_dpi:'Resolución de la imagen en el póster',
+gen:'Generar PDF',gen_test:'Descargar hoja de prueba de escala',gen_n:'Generando {a} de {b}…',msg_done:'Listo: {f} ({s} MB). Imprime a tamaño real, 100%.',msg_err:'No se pudo generar el PDF: ',
+warn_bad:'Margen o superposición demasiado grandes para este papel.',warn_low:'Imagen con poca resolución para este tamaño: puede salir borrosa.',warn_ov:'Una superposición menor de 5 mm deja poco margen de error al pegar.',warn_none:'Ninguna hoja seleccionada.',warn_shrink:'El póster quedó {p}% más pequeño de lo pedido para caber en las hojas.',
+leg_div:'división entre hojas',leg_ov:'franja repetida (queda debajo)',leg_skip:'hoja fuera del PDF',sheets_h:'Hojas',sheets_hint:'Desmarca las que no quieras imprimir ahora, por ejemplo para reimprimir solo una. También puedes tocar la vista previa.',all:'Todas',none:'Ninguna',
+how_p_h:'En la impresora',how_p:'<li>Imprime primero la <b>hoja de prueba de escala</b> y mide la regla: debe dar exactamente 10 cm.</li><li>Imprime a <b>Tamaño real / 100%</b>. Desmarca "Ajustar a la página" o "Reducir".</li><li><b>No uses "Sin bordes".</b> El margen ya está en el archivo; ese modo amplía y recorta los bordes.</li><li>En las preferencias de la impresora, elige el <b>tipo de papel</b> correcto (ej.: fotográfico brillante) y calidad alta.</li>',
+how_m_h:'En el montaje',how_m:'<li>Sigue la <b>página-mapa</b>. La hoja <b>1-1</b> (arriba a la izquierda) queda entera, sin cortar.</li><li>En las demás, corta el borde blanco de la <b>izquierda</b> y de <b>arriba</b> justo en el borde de la imagen, guiándote por las marcas de corte.</li><li>Alinea el borde cortado con las <b>marquitas magenta del margen</b> de la hoja vecina y pega. Compruébalo también con el dibujo.</li><li>Monta fila por fila, de izquierda a derecha. Al final, recorta el borde exterior.</li>',
+footer:'Código abierto (MIT) en <a href="https://github.com/studiosvouves-oss/fatiador-de-poster">GitHub</a>. Funciona sin internet después del primer acceso.',
+pdf_sheet:'Hoja',pdf_cut:'cortar:',pdf_left:'izquierda',pdf_top:'arriba',pdf_and:'y',pdf_nocut:'hoja inicial, no cortar',
+map_title:'Mapa de montaje',map_info:'Póster montado: {w} x {h} cm   |   {n} hojas ({c} columnas x {r} filas)',map_l1:'1. Imprime a Tamaño real / 100%, sin "Ajustar a la página" y sin "Sin bordes".',map_l2:'2. La hoja 1-1 queda entera. En las demás, corta el borde blanco de la izquierda y de arriba en el borde de la imagen.',map_l3:'3. Alinea el borde cortado con las marcas de la hoja vecina y pega, fila por fila.',
+test_title:'Hoja de prueba de escala',test_l1:'Mide las reglas: cada una debe tener exactamente 100 mm (10 cm).',test_l2:'Si da menos, la impresora está reduciendo: usa Tamaño real / 100% y desactiva "Ajustar a la página".',test_l3:'El rectángulo fino marca el área útil con los márgenes elegidos. Debe aparecer entero en el papel.',
+demo1:'Ejemplo',demo2:'arrastra tu imagen al lado',cm:'cm'}};
+
 const $=id=>document.getElementById(id);
-const PAPERS={A4:[210,297],A3:[297,420],Carta:[215.9,279.4]};
-const K=72/25.4, f=v=>v.toFixed(2);
-let img=null,name='poster';
+const PAPERS={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
+const K=72/25.4,f=v=>v.toFixed(2);
+const IDS=['cols','rows','tw','th','paper','orient','preset','mt','mr','mb','ml','overlap','dpi','guide'];
+let lang='pt',mode='sheets',img=null,isDemo=true,name='poster',skip=new Set(),gridKey='',G=null;
+const t=(k,v)=>{let s=(T[lang]||T.pt)[k]??T.pt[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const nf=(v,d=1)=>v.toLocaleString(lang==='en'?'en-US':lang==='es'?'es-ES':'pt-BR',{maximumFractionDigits:d});
+const store={get(){try{return JSON.parse(localStorage.getItem('fatiador:v2')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('fatiador:v2',JSON.stringify(v))}catch(e){}}};
+
+function applyLang(){document.documentElement.lang=lang==='pt'?'pt-BR':lang;document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ih]').forEach(e=>e.innerHTML=t(e.dataset.ih));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  if(isDemo)img=demo();refresh()}
+function setMode(m){mode=m;$('mSheets').setAttribute('aria-pressed',m==='sheets');$('mSize').setAttribute('aria-pressed',m==='size');
+  $('boxSheets').classList.toggle('hide',m!=='sheets');$('boxSize').classList.toggle('hide',m!=='size');refresh()}
 
 function demo(){const c=document.createElement('canvas');c.width=840;c.height=891;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,840,891);g.addColorStop(0,'#ffd23f');g.addColorStop(1,'#3bceac');x.fillStyle=g;x.fillRect(0,0,840,891);
   for(let i=0;i<9;i++){x.beginPath();x.arc(420,445,400-i*44,0,7);x.fillStyle=i%2?'#ffffff55':'#0e7c7b33';x.fill()}
-  x.fillStyle='#121212';x.font='800 64px Archivo,sans-serif';x.textAlign='center';x.fillText('Exemplo',420,430);
-  x.font='500 30px Archivo,sans-serif';x.fillText('arraste sua imagem ao lado',420,480);return c}
+  x.fillStyle='#121212';x.textAlign='center';x.font='800 64px Archivo,sans-serif';x.fillText(t('demo1'),420,430);
+  x.font='500 30px Archivo,sans-serif';x.fillText(t('demo2'),420,480);return c}
 
-function opts(){const [a,b]=PAPERS[$('paper').value];const l=$('orient').value==='l';
-  return{cols:Math.max(1,Math.min(20,+$('cols').value|0)),rows:Math.max(1,Math.min(20,+$('rows').value|0)),
-  pw:l?b:a,ph:l?a:b,m:Math.max(0,+$('margin').value||0),o:Math.max(0,+$('overlap').value||0),dpi:+$('dpi').value,guide:$('guide').value}}
+const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+function opts(){return{mode,cols:Math.max(1,Math.min(30,num('cols',1)|0)),rows:Math.max(1,Math.min(30,num('rows',1)|0)),
+  tw:Math.max(50,num('tw',84)*10),th:Math.max(50,num('th',89)*10),paper:$('paper').value,orient:$('orient').value,
+  mt:Math.max(0,num('mt',6)),mr:Math.max(0,num('mr',6)),mb:Math.max(0,num('mb',6)),ml:Math.max(0,num('ml',6)),
+  o:Math.max(0,num('overlap',12)),dpi:+$('dpi').value,guide:$('guide').value,map:$('map').checked}}
 
-function layout(o){const Aw=o.pw-2*o.m,Ah=o.ph-2*o.m;const ow=o.cols>1?o.o:0,oh=o.rows>1?o.o:0;
-  if(Aw-ow<=10||Ah-oh<=10)return null;const cw=img.width/o.cols,ch=img.height/o.rows;
-  const s=Math.min((Aw-ow)/cw,(Ah-oh)/ch);return{cw,ch,s,cwm:cw*s,chm:ch*s,W:img.width*s,H:img.height*s,opx:o.o/s}}
-
-function tile(o,L,c,r){const hasR=c<o.cols-1,hasB=r<o.rows-1;const sx=c*L.cw,sy=r*L.ch;
+function computeFor(o,land){const[a,b]=PAPERS[o.paper]||PAPERS.A4;const pw=land?b:a,ph=land?a:b;
+  const Aw=pw-o.ml-o.mr,Ah=ph-o.mt-o.mb;if(Aw-o.o<15||Ah-o.o<15)return null;let cols,rows,s,want=null;
+  if(o.mode==='size'){s=Math.min(o.tw/img.width,o.th/img.height);const W=img.width*s,H=img.height*s;
+    cols=W<=Aw?1:Math.ceil(W/(Aw-o.o));rows=H<=Ah?1:Math.ceil(H/(Ah-o.o));if(cols*rows>400)return null}
+  else{cols=o.cols;rows=o.rows;const ow=cols>1?o.o:0,oh=rows>1?o.o:0;s=Math.min((Aw-ow)/(img.width/cols),(Ah-oh)/(img.height/rows))}
+  const cw=img.width/cols,ch=img.height/rows;
+  return{pw,ph,land,cols,rows,s,cw,ch,cwm:cw*s,chm:ch*s,W:img.width*s,H:img.height*s,opx:o.o/s}}
+function layout(o){if(!img)return null;if(o.orient!=='auto')return computeFor(o,o.orient==='l');
+  const a=computeFor(o,false),b=computeFor(o,true);if(!a||!b)return a||b;
+  if(o.mode==='size')return b.cols*b.rows<a.cols*a.rows?b:a;return b.W*b.H>a.W*a.H*1.001?b:a}
+function tile(L,c,r){const hasR=c<L.cols-1,hasB=r<L.rows-1;const sx=c*L.cw,sy=r*L.ch;
   const sw=Math.min(L.cw+(hasR?L.opx:0),img.width-sx),sh=Math.min(L.ch+(hasB?L.opx:0),img.height-sy);
   return{sx,sy,sw,sh,iw:sw*L.s,ih:sh*L.s,hasR,hasB}}
 
-function stats(){const o=opts(),L=layout(o);const w=$('warn');
-  if(!L){w.textContent='Margem ou sobreposição grandes demais para esse papel.';['sFinal','sPages','sCell','sDpi'].forEach(i=>$(i).textContent='–');$('go').disabled=true;return}
-  $('go').disabled=false;$('sFinal').textContent=`${Math.round(L.W/10)} × ${Math.round(L.H/10)} cm`;
-  $('sPages').textContent=`${o.cols*o.rows} (${o.cols} × ${o.rows}) ${$('paper').value}`;
-  $('sCell').textContent=`${f(L.cwm).replace('.00','')} × ${f(L.chm).replace('.00','')} mm`;
-  const d=Math.round(25.4/L.s);$('sDpi').textContent=d+' dpi';
-  w.textContent=d<100?'Imagem com pouca resolução para esse tamanho: pode sair borrada.':(Math.abs(o.o)<5&&o.cols*o.rows>1?'Sobreposição abaixo de 5 mm deixa pouca margem de erro na colagem.':'')}
+function stats(o,L){const w=[];const set=(id,v)=>$(id).textContent=v;
+  if(!L){set('sFinal','–');set('sPages','–');set('sCell','–');set('sDpi','–');$('warn').textContent=t('warn_bad');$('go').disabled=true;return}
+  $('go').disabled=false;const n=L.cols*L.rows,on=n-[...skip].filter(k=>{const[r,c]=k.split('-').map(Number);return r<L.rows&&c<L.cols}).length;
+  set('sFinal',`${nf(L.W/10)} × ${nf(L.H/10)} ${t('cm')}`);
+  set('sPages',`${on===n?n:on+' / '+n} · ${L.cols} × ${L.rows} · ${o.paper} ${(L.land?t('o_l'):t('o_p')).toLowerCase()}`);
+  set('sCell',`${nf(L.cwm,1)} × ${nf(L.chm,1)} mm`);const d=Math.round(25.4/L.s);set('sDpi',d+' dpi');
+  if(on===0)w.push(t('warn_none'));if(d<100)w.push(t('warn_low'));if(o.o<5&&n>1)w.push(t('warn_ov'));
+  $('warn').textContent=w.join(' ')}
+
+function drawSheet(x,o,L,r,c,k){x.fillStyle='#fff';x.fillRect(0,0,L.pw*k,L.ph*k);const T2=tile(L,c,r);
+  x.drawImage(img,T2.sx,T2.sy,T2.sw,T2.sh,o.ml*k,o.mt*k,T2.iw*k,T2.ih*k);
+  if(o.guide==='line'){x.strokeStyle='#999';x.setLineDash([2,2]);x.lineWidth=.6;x.beginPath();
+    if(T2.hasR){x.moveTo((o.ml+L.cwm)*k,o.mt*k);x.lineTo((o.ml+L.cwm)*k,(o.mt+T2.ih)*k)}
+    if(T2.hasB){x.moveTo(o.ml*k,(o.mt+L.chm)*k);x.lineTo((o.ml+T2.iw)*k,(o.mt+L.chm)*k)}x.stroke();x.setLineDash([])}
+  if(o.guide==='ticks'){x.strokeStyle='#e6007e';x.lineWidth=1.2;x.beginPath();
+    if(T2.hasR){const gx=(o.ml+L.cwm)*k;x.moveTo(gx,0);x.lineTo(gx,o.mt*k-1);x.moveTo(gx,(o.mt+T2.ih)*k+1);x.lineTo(gx,L.ph*k)}
+    if(T2.hasB){const gy=(o.mt+L.chm)*k;x.moveTo(0,gy);x.lineTo(o.ml*k-1,gy);x.moveTo((o.ml+T2.iw)*k+1,gy);x.lineTo(L.pw*k,gy)}x.stroke()}
+  x.strokeStyle='#bbb';x.lineWidth=.5;x.strokeRect(o.ml*k,o.mt*k,T2.iw*k,T2.ih*k)}
 
 const cv=$('cv');
 function draw(){if(!img)return;const o=opts(),L=layout(o);const W=cv.clientWidth,H=cv.clientHeight,dp=devicePixelRatio||1;
   cv.width=W*dp;cv.height=H*dp;const x=cv.getContext('2d');x.scale(dp,dp);x.clearRect(0,0,W,H);
   const k=Math.min((W-16)/img.width,(H-16)/img.height),dw=img.width*k,dh=img.height*k,ox=(W-dw)/2,oy=(H-dh)/2;
-  x.fillStyle='#fff';x.fillRect(ox,oy,dw,dh);x.drawImage(img,ox,oy,dw,dh);
-  const cw=dw/o.cols,ch=dh/o.rows,op=L?L.opx*k:0;
+  x.fillStyle='#fff';x.fillRect(ox,oy,dw,dh);x.drawImage(img,ox,oy,dw,dh);G=null;if(!L)return;
+  const cols=L.cols,rows=L.rows,cw=dw/cols,ch=dh/rows,op=L.opx*k;G={ox,oy,dw,dh,cols,rows};
+  x.fillStyle='rgba(120,120,120,.6)';for(const s of skip){const[r,c]=s.split('-').map(Number);if(r<rows&&c<cols)x.fillRect(ox+c*cw,oy+r*ch,cw,ch)}
   x.fillStyle='rgba(230,0,126,.28)';
-  for(let c=1;c<o.cols;c++)x.fillRect(ox+c*cw,oy,Math.min(op,cw),dh);
-  for(let r=1;r<o.rows;r++)x.fillRect(ox,oy+r*ch,dw,Math.min(op,ch));
+  for(let c=1;c<cols;c++)x.fillRect(ox+c*cw,oy,Math.min(op,cw),dh);for(let r=1;r<rows;r++)x.fillRect(ox,oy+r*ch,dw,Math.min(op,ch));
   x.strokeStyle='#e6007e';x.lineWidth=2;x.beginPath();
-  for(let c=1;c<o.cols;c++){x.moveTo(ox+c*cw,oy);x.lineTo(ox+c*cw,oy+dh)}
-  for(let r=1;r<o.rows;r++){x.moveTo(ox,oy+r*ch);x.lineTo(ox+dw,oy+r*ch)}x.stroke();
+  for(let c=1;c<cols;c++){x.moveTo(ox+c*cw,oy);x.lineTo(ox+c*cw,oy+dh)}for(let r=1;r<rows;r++){x.moveTo(ox,oy+r*ch);x.lineTo(ox+dw,oy+r*ch)}x.stroke();
   x.strokeStyle='#121212';x.lineWidth=1;x.strokeRect(ox+.5,oy+.5,dw-1,dh-1);
-  x.font='700 13px Archivo,sans-serif';
-  for(let r=0;r<o.rows;r++)for(let c=0;c<o.cols;c++){const t=`${r+1}-${c+1}`,tx=ox+c*cw+6,ty=oy+r*ch+6;
-    x.fillStyle='#e6007e';x.fillRect(tx,ty,x.measureText(t).width+10,20);x.fillStyle='#fff';x.fillText(t,tx+5,ty+15)}}
+  if(cw>30&&ch>24){x.font='700 13px Archivo,sans-serif';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const s=`${r+1}-${c+1}`,tx=ox+c*cw+5,ty=oy+r*ch+5;
+    x.fillStyle=skip.has(r+'-'+c)?'#666':'#e6007e';x.fillRect(tx,ty,x.measureText(s).width+10,20);x.fillStyle='#fff';x.fillText(s,tx+5,ty+15)}}}
 const ro=new ResizeObserver(draw);ro.observe(cv);
-function refresh(){stats();draw()}
-['cols','rows','paper','orient','margin','overlap','dpi','guide'].forEach(i=>$(i).addEventListener('input',refresh));
+cv.addEventListener('click',e=>{if(!G)return;const b=cv.getBoundingClientRect(),px=e.clientX-b.left-G.ox,py=e.clientY-b.top-G.oy;
+  if(px<0||py<0||px>G.dw||py>G.dh)return;toggle(Math.floor(py/(G.dh/G.rows)),Math.floor(px/(G.dw/G.cols)))});
+function toggle(r,c){const k=r+'-'+c;skip.has(k)?skip.delete(k):skip.add(k);refresh()}
+
+function sheetsUI(o,L){const g=$('sheetGrid');if(!L){g.innerHTML='';return}const key=[L.cols,L.rows].join('x');if(key!==gridKey){skip.clear();gridKey=key}
+  const tw=Math.max(70,Math.min(120,Math.floor(900/L.cols)));g.style.gridTemplateColumns=`repeat(${L.cols},minmax(${tw}px,1fr))`;g.innerHTML='';
+  if(L.cols*L.rows>120){g.textContent=L.cols*L.rows+' ×';return}
+  for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){const d=document.createElement('label');d.className='sh'+(skip.has(r+'-'+c)?' off':'');
+    const cvs=document.createElement('canvas'),k=tw*2/L.pw;cvs.width=Math.round(L.pw*k);cvs.height=Math.round(L.ph*k);drawSheet(cvs.getContext('2d'),o,L,r,c,k);
+    const sp=document.createElement('span'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!skip.has(r+'-'+c);cb.onchange=()=>toggle(r,c);
+    sp.append(cb,document.createTextNode(`${r+1}-${c+1}`));d.append(cvs,sp);g.append(d)}}
+
+let rq=0;function refresh(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{const o=opts(),L=layout(o);sheetsUI(o,L);stats(o,L);draw();save()})}
+function save(){const v={lang,mode,map:$('map').checked};IDS.forEach(i=>v[i]=$(i).value);store.set(v)}
+function restore(){const v=store.get();if(!v)return;IDS.forEach(i=>{if(v[i]!=null)$(i).value=v[i]});if(v.map!=null)$('map').checked=v.map;if(T[v.lang])lang=v.lang;if(v.mode)mode=v.mode}
+
+['cols','rows','tw','th','paper','orient','overlap','dpi','guide','map'].forEach(i=>$(i).addEventListener('input',refresh));
+['mt','mr','mb','ml'].forEach(i=>$(i).addEventListener('input',()=>{const v=['mt','mr','mb','ml'].map(j=>$(j).value).join(',');
+  $('preset').value=[...$('preset').options].some(op=>op.value===v)?v:'c';refresh()}));
+$('preset').addEventListener('input',()=>{const v=$('preset').value;if(v!=='c'){const p=v.split(',');['mt','mr','mb','ml'].forEach((j,i)=>$(j).value=p[i])}refresh()});
+$('mSheets').onclick=()=>setMode('sheets');$('mSize').onclick=()=>setMode('size');
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;applyLang()});
+$('all').onclick=()=>{skip.clear();refresh()};$('none').onclick=()=>{const L=layout(opts());if(!L)return;for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++)skip.add(r+'-'+c);refresh()};
 
 function load(file){if(!file||!file.type.startsWith('image/'))return;name=file.name.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_')||'poster';
-  const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{img=im;refresh();$('msg').textContent=`${file.name} · ${im.naturalWidth} × ${im.naturalHeight} px`};im.src=u}
+  const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{img=im;isDemo=false;skip.clear();refresh();$('msg').textContent=`${file.name} · ${im.naturalWidth} × ${im.naturalHeight} px`};
+  im.onerror=()=>{$('msg').textContent=t('msg_err')+file.name};im.src=u}
 const dz=$('drop');dz.onclick=()=>$('file').click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 $('file').onchange=e=>load(e.target.files[0]);
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
-dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');load(e.dataTransfer.files[0])};
-document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.target!==dz)load(e.dataTransfer.files[0])});
+dz.ondrop=e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('on');load(e.dataTransfer.files[0])};
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)load(it.getAsFile())});
 
-const enc=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
-const esc=s=>s.replace(/[\\()]/g,m=>'\\'+m);
-
-function buildPdf(pages,pw,ph){const parts=[],offs=[];let len=0;
+/* ---------- PDF ---------- */
+const enc=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);u[i]=c<256?c:63}return u};
+const esc=s=>s.replace(/[\\()]/g,m=>'\\'+m).replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[–—]/g,'-');
+function buildPdf(pages){const parts=[],offs=[];let len=0,next=5;
   const push=v=>{const u=typeof v==='string'?enc(v):v;parts.push(u);len+=u.length};
-  const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n');body();push('\nendobj\n')};
-  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const n=pages.length;
+  const obj=(n,fn)=>{offs[n]=len;push(n+' 0 obj\n');fn();push('\nendobj\n')};
+  const plan=pages.map(p=>({pg:next++,ct:next++,ims:p.imgs.map(()=>next++)}));
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
   obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
-  obj(2,()=>push(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_,i)=>(4+i*3)+' 0 R').join(' ')}] >>`));
+  obj(2,()=>push(`<< /Type /Pages /Count ${pages.length} /Kids [${plan.map(p=>p.pg+' 0 R').join(' ')}] >>`));
   obj(3,()=>push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
-  pages.forEach((p,i)=>{const pg=4+i*3,ct=pg+1,im=pg+2,c=enc(p.ops);
-    obj(pg,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw*K)} ${f(ph*K)}] /Resources << /Font << /F1 3 0 R >> /XObject << /Im ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
-    obj(ct,()=>{push(`<< /Length ${c.length} >>\nstream\n`);push(c);push('\nendstream')});
-    obj(im,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push('\nendstream')})});
-  const total=4+n*3,xr=len;let t=`xref\n0 ${total}\n0000000000 65535 f \n`;
-  for(let i=1;i<total;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
-  push(t+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+  obj(4,()=>push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
+  pages.forEach((p,i)=>{const P=plan[i],c=enc(p.ops),xo=p.imgs.map((m,j)=>`/Im${j} ${P.ims[j]} 0 R`).join(' ');
+    obj(P.pg,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(p.pw*K)} ${f(p.ph*K)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${P.ct} 0 R >>`));
+    obj(P.ct,()=>{push(`<< /Length ${c.length} >>\nstream\n`);push(c);push('\nendstream')});
+    p.imgs.forEach((m,j)=>obj(P.ims[j],()=>{push(`<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.jpg.length} >>\nstream\n`);push(m.jpg);push('\nendstream')}))});
+  const xr=len;let x=`xref\n0 ${next}\n0000000000 65535 f \n`;for(let i=1;i<next;i++)x+=String(offs[i]||0).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size ${next} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 
-function pageOps(o,L,T,r,c){const{pw,ph,m}=o,X=v=>f(v*K),Y=v=>f((ph-v)*K);
-  let s=`q ${f(T.iw*K)} 0 0 ${f(T.ih*K)} ${X(m)} ${f((ph-m-T.ih)*K)} cm /Im Do Q\n`;
-  const g=1,len=Math.min(m-1.5,8),gd=o.guide;
-  if(gd==='line'){s+='0.78 0.78 0.78 RG 0.3 w [2 3] 0 d\n';
-    if(T.hasR)s+=`${X(m+L.cwm)} ${Y(m)} m ${X(m+L.cwm)} ${Y(m+T.ih)} l S\n`;
-    if(T.hasB)s+=`${X(m)} ${Y(m+L.chm)} m ${X(m+T.iw)} ${Y(m+L.chm)} l S\n`}
-  if(gd==='ticks'&&len>0.8){s+='[] 0 d 0.9 0 0.5 RG 0.5 w\n';
-    if(T.hasR){const gx=m+L.cwm;s+=`${X(gx)} ${Y(m-g)} m ${X(gx)} ${Y(m-g-len)} l S\n${X(gx)} ${Y(m+T.ih+g)} m ${X(gx)} ${Y(m+T.ih+g+len)} l S\n`}
-    if(T.hasB){const gy=m+L.chm;s+=`${X(m-g)} ${Y(gy)} m ${X(m-g-len)} ${Y(gy)} l S\n${X(m+T.iw+g)} ${Y(gy)} m ${X(m+T.iw+g+len)} ${Y(gy)} l S\n`}}
-  s+='[] 0 d 0 0 0 RG 0.35 w\n';
-  if(len>0.8)[[m,m,-1,-1],[m+T.iw,m,1,-1],[m,m+T.ih,-1,1],[m+T.iw,m+T.ih,1,1]].forEach(([cx,cy,dx,dy])=>{
-    s+=`${X(cx+dx*g)} ${Y(cy)} m ${X(cx+dx*(g+len))} ${Y(cy)} l S\n${X(cx)} ${Y(cy+dy*g)} m ${X(cx)} ${Y(cy+dy*(g+len))} l S\n`});
-  if(m>=4.5){const cut=[c>0?'esquerda':'',r>0?'topo':''].filter(Boolean).join(' e ');
-    const lab=`Folha ${r+1}-${c+1}  (linha ${r+1}, coluna ${c+1} de ${o.rows}x${o.cols})   ${cut?'cortar: '+cut:'nao cortar - folha inicial'}`;
-    s+=`BT /F1 5 Tf 0.3 g ${X(m)} ${Y(m-1.3)} Td (${esc(lab)}) Tj ET\n`}
-  return s}
+function P(ph){const X=v=>f(v*K),Y=v=>f((ph-v)*K);return{X,Y,
+  line:(x1,y1,x2,y2)=>`${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S\n`,
+  rect:(x,y,w,h)=>`${X(x)} ${Y(y+h)} ${f(w*K)} ${f(h*K)} re S\n`,
+  img:(n,x,y,w,h)=>`q ${f(w*K)} 0 0 ${f(h*K)} ${X(x)} ${Y(y+h)} cm /${n} Do Q\n`,
+  text:(x,y,size,s,bold,gray=.2)=>`BT /${bold?'F2':'F1'} ${size} Tf ${gray} g ${X(x)} ${Y(y)} Td (${esc(s)}) Tj ET\n`}}
 
-const toJpg=c=>new Promise(res=>c.toBlob(b=>b.arrayBuffer().then(a=>res(new Uint8Array(a))),'image/jpeg',.93));
+function pageOps(o,L,T2,r,c){const D=P(L.ph),{ml,mt,mr,mb}=o;let s=D.img('Im0',ml,mt,T2.iw,T2.ih);
+  const lenOf=m=>Math.min(m-1.5,8),g=1;
+  if(o.guide==='line'){s+='0.78 0.78 0.78 RG 0.3 w [2 3] 0 d\n';if(T2.hasR)s+=D.line(ml+L.cwm,mt,ml+L.cwm,mt+T2.ih);if(T2.hasB)s+=D.line(ml,mt+L.chm,ml+T2.iw,mt+L.chm)}
+  if(o.guide==='ticks'){s+='[] 0 d 0.9 0 0.5 RG 0.5 w\n';
+    if(T2.hasR){const gx=ml+L.cwm;if(lenOf(mt)>.8)s+=D.line(gx,mt-g,gx,mt-g-lenOf(mt));if(lenOf(mb)>.8)s+=D.line(gx,mt+T2.ih+g,gx,mt+T2.ih+g+lenOf(mb))}
+    if(T2.hasB){const gy=mt+L.chm;if(lenOf(ml)>.8)s+=D.line(ml-g,gy,ml-g-lenOf(ml),gy);if(lenOf(mr)>.8)s+=D.line(ml+T2.iw+g,gy,ml+T2.iw+g+lenOf(mr),gy)}}
+  s+='[] 0 d 0 0 0 RG 0.35 w\n';const x0=ml,x1=ml+T2.iw,y0=mt,y1=mt+T2.ih;
+  [[x0,y0,-1,-1],[x1,y0,1,-1],[x0,y1,-1,1],[x1,y1,1,1]].forEach(([cx,cy,dx,dy])=>{const lh=lenOf(dx<0?ml:mr),lv=lenOf(dy<0?mt:mb);
+    if(lh>.8)s+=D.line(cx+dx*g,cy,cx+dx*(g+lh),cy);if(lv>.8)s+=D.line(cx,cy+dy*g,cx,cy+dy*(g+lv))});
+  const cut=[c>0?t('pdf_left'):'',r>0?t('pdf_top'):''].filter(Boolean).join(' '+t('pdf_and')+' ');
+  const lab=`${t('pdf_sheet')} ${r+1}-${c+1}   (${L.rows} x ${L.cols})   ${cut?t('pdf_cut')+' '+cut:t('pdf_nocut')}`;
+  if(mt>=4.5)s+=D.text(ml,mt-1.3,5,lab);else if(mb>=4.5)s+=D.text(ml,mt+T2.ih+3.3,5,lab);return s}
 
-$('go').onclick=async()=>{const o=opts(),L=layout(o);if(!L||!img)return;const b=$('go'),msg=$('msg');b.disabled=true;
-  try{const pages=[],cv2=document.createElement('canvas'),x=cv2.getContext('2d'),tot=o.cols*o.rows;
-    for(let r=0;r<o.rows;r++)for(let c=0;c<o.cols;c++){msg.textContent=`Gerando folha ${pages.length+1} de ${tot}…`;b.textContent=`Gerando ${pages.length+1}/${tot}`;
-      await new Promise(q=>setTimeout(q,0));const T=tile(o,L,c,r);
-      const w=Math.max(1,Math.round(T.iw/25.4*o.dpi)),h=Math.max(1,Math.round(T.ih/25.4*o.dpi));
-      cv2.width=w;cv2.height=h;x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';
-      x.drawImage(img,T.sx,T.sy,T.sw,T.sh,0,0,w,h);pages.push({jpg:await toJpg(cv2),w,h,ops:pageOps(o,L,T,r,c)})}
-    const blob=buildPdf(pages,o.pw,o.ph),fn=`${name}-poster-${o.cols}x${o.rows}.pdf`;
-    let ok=false;try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:fn,data:blob});ok=true}}catch(e){ok=false}
-    if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}
-    msg.textContent=`Pronto: ${fn} (${(blob.size/1048576).toFixed(1)} MB). Imprima em tamanho real, 100%.`}
-  catch(e){msg.textContent='Não deu para gerar o PDF: '+e.message}
-  finally{b.disabled=false;b.textContent='Gerar PDF'}};
+async function mapPage(o,L){const D=P(L.ph),m=Math.max(10,o.mt,o.ml),W=L.pw-2*m;let s='',y=m+6;
+  s+=D.text(m,y,16,t('map_title'),1,0);y+=7;s+=D.text(m,y,9,t('map_info',{w:nf(L.W/10),h:nf(L.H/10),n:L.cols*L.rows,c:L.cols,r:L.rows}),0,.25);y+=6;
+  const foot=3*5+6,maxH=L.ph-m-y-foot,k=Math.min(W/L.W,maxH/L.H),tw=L.W*k,th=L.H*k,tx=m+(W-tw)/2,ty=y;
+  const cvs=document.createElement('canvas'),sc=Math.min(1,1400/Math.max(img.width,img.height));cvs.width=Math.max(1,Math.round(img.width*sc));cvs.height=Math.max(1,Math.round(img.height*sc));
+  const x=cvs.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cvs.width,cvs.height);x.drawImage(img,0,0,cvs.width,cvs.height);
+  s+=D.img('Im0',tx,ty,tw,th);s+='0.9 0 0.5 RG 0.6 w\n';
+  for(let c=1;c<L.cols;c++)s+=D.line(tx+c*tw/L.cols,ty,tx+c*tw/L.cols,ty+th);for(let r=1;r<L.rows;r++)s+=D.line(tx,ty+r*th/L.rows,tx+tw,ty+r*th/L.rows);
+  s+='0 0 0 RG 0.4 w\n'+D.rect(tx,ty,tw,th);const fs=Math.max(5,Math.min(10,tw/L.cols/5));
+  for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){const bx=tx+c*tw/L.cols+1.2,by=ty+r*th/L.rows+1.2,bw=fs*0.32*(String(r+1).length+String(c+1).length+1)+2,bh=fs*0.5;
+    s+=`0.9 0 0.5 rg ${f(bx*K)} ${f((L.ph-by-bh)*K)} ${f(bw*K)} ${f(bh*K)} re f\n`+D.text(bx+1,by+bh*0.78,fs,`${r+1}-${c+1}`,1,1)}
+  let fy=ty+th+7;['map_l1','map_l2','map_l3'].forEach(k2=>{s+=D.text(m,fy,8,t(k2),0,.2);fy+=5});
+  return{ops:s,pw:L.pw,ph:L.ph,imgs:[{jpg:await toJpg(cvs),w:cvs.width,h:cvs.height}]}}
 
-img=demo();refresh();
+function testPage(o){const[pw,ph]=PAPERS[o.paper]||PAPERS.A4,D=P(ph);let s='0 0 0 RG 0.3 w\n';const x0=25,y0=45;
+  s+=D.text(20,22,16,t('test_title'),1,0);s+=D.text(20,30,9,t('test_l1'));s+=D.text(20,35,9,t('test_l2'));
+  s+=D.line(x0,y0,x0+100,y0);for(let i=0;i<=100;i++){const h=i%10?(i%5?2:3.5):5;s+=D.line(x0+i,y0,x0+i,y0+h)}
+  for(let i=0;i<=10;i++)s+=D.text(x0+i*10-(i>9?1.6:.8),y0+9,6,String(i),0,.3);s+=D.text(x0+103,y0+3,8,'100 mm',1,0);
+  const vx=x0,vy=y0+20;s+=D.line(vx,vy,vx,vy+100);for(let i=0;i<=100;i++){const h=i%10?(i%5?2:3.5):5;s+=D.line(vx,vy+i,vx+h,vy+i)}
+  for(let i=0;i<=10;i++)s+=D.text(vx+7,vy+i*10+1.2,6,String(i),0,.3);s+=D.text(vx+2,vy+106,8,'100 mm',1,0);
+  s+=D.rect(vx+40,vy+20,50,50)+D.text(vx+52,vy+47,9,'50 x 50 mm',0,.3);
+  s+='0.9 0 0.5 RG 0.4 w [3 2] 0 d\n'+D.rect(o.ml,o.mt,pw-o.ml-o.mr,ph-o.mt-o.mb)+'[] 0 d\n';s+=D.text(20,vy+125,9,t('test_l3'));
+  return{ops:s,pw,ph,imgs:[]}}
+
+const toJpg=c=>new Promise((res,rej)=>c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a)),rej):rej(new Error('canvas')),'image/jpeg',.93));
+async function saveFile(blob,fn){let ok=false;try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:fn,data:blob});ok=true}}catch(e){if(e&&e.name==='AbortError')ok=true}
+  if(!ok){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}}
+const MAXPX=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)?16e6:60e6;
+
+$('go').onclick=async()=>{const o=opts(),L=layout(o);if(!L||!img)return;const b=$('go'),msg=$('msg');
+  const list=[];for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++)if(!skip.has(r+'-'+c))list.push([r,c]);if(!list.length)return;
+  b.disabled=true;try{const pages=[];if(o.map)pages.push(await mapPage(o,L));const cv2=document.createElement('canvas'),x=cv2.getContext('2d');
+    for(const[i,[r,c]]of list.entries()){const s=t('gen_n',{a:i+1,b:list.length});msg.textContent=s;b.textContent=s;await new Promise(q=>setTimeout(q,0));
+      const T2=tile(L,c,r);let dpi=o.dpi;const area=d=>(T2.iw/25.4*d)*(T2.ih/25.4*d);while(area(dpi)>MAXPX&&dpi>100)dpi-=25;
+      const w=Math.max(1,Math.round(T2.iw/25.4*dpi)),h=Math.max(1,Math.round(T2.ih/25.4*dpi));cv2.width=w;cv2.height=h;
+      x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(img,T2.sx,T2.sy,T2.sw,T2.sh,0,0,w,h);
+      pages.push({ops:pageOps(o,L,T2,r,c),pw:L.pw,ph:L.ph,imgs:[{jpg:await toJpg(cv2),w,h}]})}
+    cv2.width=cv2.height=1;const blob=buildPdf(pages),fn=`${name}-poster-${L.cols}x${L.rows}${list.length<L.cols*L.rows?'-parcial':''}.pdf`;
+    await saveFile(blob,fn);msg.textContent=t('msg_done',{f:fn,s:nf(blob.size/1048576)})}
+  catch(e){msg.textContent=t('msg_err')+(e&&e.message||e)}finally{b.disabled=false;b.textContent=t('gen')}};
+$('test').onclick=async()=>{const o=opts();try{await saveFile(buildPdf([testPage(o)]),`teste-escala-${o.paper}.pdf`)}catch(e){$('msg').textContent=t('msg_err')+e.message}};
+
+if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+restore();setMode(mode);applyLang();
+window.__fatiador={opts,layout,buildPdf,pageOps,tile,mapPage,testPage,setImg:i=>{img=i;isDemo=false;refresh()}};
 }
 </script>
 </body>
