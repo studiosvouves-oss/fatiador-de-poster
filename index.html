@@ -540,7 +540,7 @@ function compare(o,L){const box=$('cmpBox'),c=$('cmp');if(o.mode!=='size'||!L){b
     b.append(bb,document.createTextNode(`${it.p==='Letter'?'Carta':it.p} ${(it.land?t('o_l'):t('o_p')).toLowerCase()}`));b.setAttribute('aria-pressed',it.p===L.paper&&it.land===L.land);
     b.onclick=()=>{$('paper').value=it.p;$('orient').value=it.land?'l':'p';refresh()};c.append(b)})}
 
-let rq=0;function refresh(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{const o=opts(),L=layout(o);sheetsUI(o,L);stats(o,L);compare(o,L);draw();save()})}
+let rq=0;function refresh(){clearTimeout(rq);rq=setTimeout(()=>{const o=opts(),L=layout(o);sheetsUI(o,L);stats(o,L);compare(o,L);draw();save()},16)}
 function collect(){const v={lang,mode,crop};IDS.forEach(i=>v[i]=$(i).value);CHK.forEach(i=>v[i]=$(i).checked);return v}
 function applySettings(v){if(!v)return;IDS.forEach(i=>{if(v[i]!=null)$(i).value=v[i]});CHK.forEach(i=>{if(v[i]!=null)$(i).checked=!!v[i]});if(T[v.lang])lang=v.lang;if(v.mode)mode=v.mode;if(v.crop)crop={...crop,...v.crop}}
 function save(){store.set('fatiador:v3',collect())}
