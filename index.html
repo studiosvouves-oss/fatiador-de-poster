@@ -11,252 +11,368 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Black&family=Anton&family=Bebas+Neue&family=Pacifico&family=Lobster&family=Bangers&display=swap" rel="stylesheet">
 <style>
-/* VOICE: gráfica rápida, direta, sem enfeite — ferramenta de trabalho
-   IDEA: a mesa de corte da gráfica: folha, marcas de registro, faixa de cola
-   PICTURE: a imagem com a grade e as faixas de sobreposição em magenta; folhas em miniatura
+/* VOICE: gráfica de bairro amigável — mostra, não explica
+   IDEA: a mesa de corte: folha, régua, tesoura, marcas magenta de registro
+   PICTURE: a prévia grande do pôster, que muda conforme a etapa (enquadrar, parede, grade)
    COLOUR and TYPE: papel branco, tinta preta, magenta de registro #e6007e; Archivo
-   LAYOUT: passos numa coluna à esquerda, prévia com abas à direita, folhas, montagem e dúvidas embaixo */
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#131314);--card:light-dark(#fff,#1d1d1f);--ink:light-dark(#121212,#f1f1ef);--mut:light-dark(#5d5d5a,#a6a6a2);--line:light-dark(#dcdcd7,#34343a);--mag:#e6007e;--soft:light-dark(#fbe3f0,#3a1a2c)}
+   LAYOUT: barra de etapas no topo, painel de uma etapa por vez à esquerda, prévia à direita */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#131314);--card:light-dark(#fff,#1d1d1f);--ink:light-dark(#121212,#f1f1ef);--mut:light-dark(#62625e,#a6a6a2);--line:light-dark(#e2e2dd,#34343a);--mag:#e6007e;--soft:light-dark(#fde8f3,#3a1a2c);--ok:#1a9e5c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
-h1 .dot{display:inline-block;width:.55em;height:.55em;border:3px solid var(--mag);border-radius:50%;margin-left:.25em;position:relative;top:-.05em}
-h2{font-size:20px;margin:0 0 8px}
-.sub{color:var(--mut);margin:0;max-width:64ch;text-wrap:pretty}
-.lang{display:flex;gap:4px}.lang button{min-height:40px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
-.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;margin-top:20px}
-.panel,.view,.sheets{background:var(--card);border:1px solid var(--line);border-radius:10px}
-.panel{padding:16px;display:flex;flex-direction:column;gap:14px;align-self:start}
-.step{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.step h3{margin:0;font-size:17px;display:flex;align-items:center;gap:10px}
-.step h3 b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mag);color:#fff;font-size:14px;flex:none}
-.drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;cursor:pointer;color:var(--mut);transition:border-color .15s}
-.drop.on,.drop:hover{border-color:var(--mag);color:var(--ink)}
-.drop b{display:block;color:var(--ink);font-size:17px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end}.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
-label.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;cursor:pointer}
-label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--mag);flex:none}
-input,select,textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
-textarea{min-height:70px;resize:vertical}
-input[type=color]{padding:3px;height:44px}input[type=range]{padding:0;accent-color:var(--mag)}
-.row4 input{padding:9px 6px;text-align:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,14px)}
+header.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}.brand img{width:34px;height:34px}
+.lang{display:flex;gap:2px;border:1px solid var(--line);border-radius:8px;padding:2px}.lang button{min-height:36px;padding:0 10px;font-size:13px;background:transparent;color:var(--mut);border:0;border-radius:6px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px auto 16px;list-style:none;padding:0}
+.stepper button{width:100%;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:56px;font-size:15px;font-weight:700;text-align:left;position:relative}
+.stepper .n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--bg);color:var(--mut);flex:none}
+.stepper button[aria-current=step]{border-color:var(--mag);color:var(--ink);box-shadow:inset 0 -3px 0 var(--mag)}
+.stepper button[aria-current=step] .n{background:var(--mag);color:#fff}
+.stepper button.done .n{background:var(--ink);color:var(--bg)}
+.main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:start}
+.panel,.view,.box{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.panel{padding:18px;display:flex;flex-direction:column;gap:14px}
+.step{display:flex;flex-direction:column;gap:14px}
+.step h2{font-size:24px;line-height:1.15;margin:0;text-wrap:balance}
+.choices{display:grid;gap:8px}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:64px;font-weight:500}
+.choice .tile{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--soft);color:var(--mag);flex:none}.choice .tile .ic{width:26px;height:26px}
+.choice b{display:block;font-size:16px}.choice small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.choice[aria-pressed=true]{border-color:var(--mag);box-shadow:0 0 0 1px var(--mag)}
+.choice:hover{border-color:var(--mag)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 6px;min-height:76px;font-size:13px;font-weight:700;line-height:1.2}
+.mini small{font-weight:400;color:var(--mut);font-size:12px}.mini .ic{width:26px;height:26px;color:var(--mag)}
+.mini[aria-pressed=true]{border-color:var(--mag);background:var(--soft)}.mini:hover{border-color:var(--mag)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:22px 14px;text-align:center;cursor:pointer;color:var(--mut);transition:border-color .15s,background .15s}
+.drop .ic{width:40px;height:40px;color:var(--mag);stroke-width:1.5}.drop b{color:var(--ink);font-size:17px}.drop span{font-size:13px}
+.drop.on,.drop:hover{border-color:var(--mag);background:var(--soft)}
+.chip{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.chip canvas{width:54px;height:54px;border-radius:6px;object-fit:cover;background:var(--bg);flex:none}
+.chip div{flex:1}.chip b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip small{color:var(--ok);font-size:13px;display:flex;align-items:center;gap:4px}.chip small .ic{width:16px;height:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+input,select,textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:64px;resize:vertical}input[type=color]{padding:3px;height:44px}input[type=range]{padding:0;accent-color:var(--mag)}
 input:focus,select:focus,textarea:focus,button:focus-visible,.drop:focus-visible,summary:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
-.seg,.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button,.tabs button{flex:1;min-height:44px;border-radius:0;background:transparent;color:var(--ink);font-size:15px;padding:0 8px}
-.seg button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.tabs.v{overflow-x:auto}.tabs.v button{white-space:nowrap}
-fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:4px}
-.hide{display:none!important}
-.note{font-size:14px;color:var(--mut);margin:0}.note b{color:var(--ink)}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cmp button{min-height:44px;font-size:13px;font-weight:500;background:var(--bg);color:var(--ink);border:1px solid var(--line);text-align:left;padding:6px 10px;line-height:1.25}
-.cmp button b{display:block;font-size:15px}.cmp button[aria-pressed=true]{border-color:var(--mag);box-shadow:inset 0 0 0 1px var(--mag)}
-.stats{display:grid;gap:4px;font-size:15px}
-.stats div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.stats b{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
-.big{font-size:26px;font-weight:800;line-height:1.1}
-.q{display:inline-flex;align-items:center;gap:6px;font-weight:700}.q i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.warn{color:var(--mag);font-size:14px}.warn:empty{display:none}
-button{font:700 17px Archivo,sans-serif;min-height:50px;border:0;border-radius:8px;background:var(--mag);color:#fff;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px;min-height:44px}
+.dims{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}.dims .x{padding-bottom:12px;color:var(--mut);font-weight:700}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;background:var(--bg)}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:7px;background:transparent;color:var(--mut);font-size:15px;border:0}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.result{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;background:var(--bg);border-radius:12px;padding:14px}
+.result .big{grid-column:1/-1;font-size:30px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.result span{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:14px}.result span .ic{width:18px;height:18px}
+.result b{font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+.q{display:inline-flex;align-items:center;gap:6px;font-weight:700;justify-content:flex-end}.q i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.warn{display:flex;gap:8px;align-items:flex-start;color:var(--ink);background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}.warn .ic{color:var(--mag);width:20px;height:20px}.warn:has(span:empty){display:none}
+.paper{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:60px}
+.paper svg{flex:none}.paper b{display:block;font-size:15px}.paper small{color:var(--mut);font-size:12px}
+.paper[aria-pressed=true]{border-color:var(--mag);background:var(--soft)}
+.checks{display:grid;gap:6px;margin:0;padding:0;list-style:none}.checks li{display:flex;align-items:center;gap:10px;font-size:14px}
+.checks li i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--bg);flex:none;font-style:normal;font-weight:800;font-size:11px;color:var(--mag)}.checks .ic{width:18px;height:18px;color:var(--mag)}
+button{font:700 16px Archivo,sans-serif;min-height:48px;border:0;border-radius:10px;background:var(--mag);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:15px;min-height:44px}
+button.ghost:hover{border-color:var(--ink)}
+button.big{min-height:56px;font-size:18px;width:100%}
 button:disabled{opacity:.55;cursor:wait}
-details{border:1px solid var(--line);border-radius:8px}
-summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:44px;list-style-position:inside}
-details>div{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.nav{display:flex;gap:8px;justify-content:space-between;padding-top:4px;border-top:1px solid var(--line);padding-top:14px}.nav button{flex:1}.nav .ghost{flex:0 0 auto}
+details{border:1px solid var(--line);border-radius:10px}
+summary{cursor:pointer;padding:10px 12px;font-weight:700;min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}summary small{font-weight:400;color:var(--mut);font-size:13px;margin-left:auto}
+summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-left:8px;transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg)}summary .ic{color:var(--mag)}
+details>.in{padding:2px 12px 14px;display:flex;flex-direction:column;gap:14px}
+.sub{font-size:12px;font-weight:700;color:var(--mut);text-transform:none;margin:0 0 -6px}
+.opt{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--ink);cursor:pointer;font-weight:500}
+.opt .ic{color:var(--mag)}.opt span{flex:1}.opt input{width:22px;height:22px;min-height:0;accent-color:var(--mag);flex:none}
+.margins{display:grid;grid-template-columns:60px 1fr 60px;grid-template-rows:auto auto auto;gap:4px;align-items:center;justify-items:center}
+.margins input{text-align:center;padding:8px 4px}.margins .pg{width:100%;aspect-ratio:1/1.3;max-width:90px;border:1.5px solid var(--ink);border-radius:3px;display:grid;place-items:center;position:relative}
+.margins .pg::after{content:'';position:absolute;inset:14%;border:1.5px dashed var(--mag)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts button{flex-direction:column;gap:4px;min-height:72px;font-size:13px}.acts .ic{color:var(--mag)}
 .msg{color:var(--mut);font-size:14px}.msg:empty{display:none}
-.view{padding:14px;display:flex;flex-direction:column;gap:10px}
-.cropbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cropbar button{min-height:44px;padding:0 12px}.cropbar label{flex-direction:row;align-items:center;gap:8px}
-.cropbar select{width:auto}.cropbar input[type=range]{width:140px}
-.fig{position:relative;min-height:460px;flex:1;border-radius:6px;overflow:hidden}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
-.leg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:2px}
-.sheets{margin-top:24px;padding:16px}
-.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.shead p{margin:0;color:var(--mut);font-size:14px;max-width:70ch}.shead div.b{display:flex;gap:8px}
-.grid{display:grid;gap:12px;overflow-x:auto;padding-bottom:4px}
+.view{padding:12px;display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
+.vtabs{display:flex;gap:3px;background:var(--bg);border-radius:10px;padding:3px;overflow-x:auto}
+.vtabs button{flex:1;min-height:40px;background:transparent;color:var(--mut);font-size:14px;border-radius:7px;white-space:nowrap;padding:0 10px}.vtabs button .ic{width:18px;height:18px}
+.vtabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.cropbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cropbar button{min-height:42px;padding:0 10px}.cropbar select{width:auto;min-height:42px}.cropbar label{flex-direction:row;align-items:center;gap:8px}.cropbar input[type=range]{width:130px}
+.fig{position:relative;height:min(68vh,640px);min-height:320px;border-radius:8px;overflow:hidden;background:var(--bg)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hint{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:0}.hint .ic{width:16px;height:16px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border-radius:2px}
+.sheets{margin-top:18px;padding:16px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.shead h2{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}.shead h2 .ic{color:var(--mag)}
+.shead div{display:flex;gap:8px}
+.sgrid{display:grid;gap:10px;overflow-x:auto;padding-bottom:4px}
 .sh{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:6px;padding:4px}
-.sh canvas{width:100%;max-width:120px;box-shadow:0 1px 4px #0003;border-radius:2px;background:#fff}
-.sh.off canvas{opacity:.25}.sh span{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}.sh em{font-style:normal;font-weight:400;color:var(--mut);font-size:12px}
+.sh canvas{width:100%;max-width:110px;box-shadow:0 1px 4px #0003;border-radius:2px;background:#fff}
+.sh.off canvas{opacity:.25}.sh span{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}.sh em{font-style:normal;color:var(--mut);font-size:12px}
 .sh input{width:18px;height:18px;min-height:0;accent-color:var(--mag)}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
-.how ol{margin:0;padding-left:1.2em;color:var(--mut)}.how li{margin-bottom:6px;text-wrap:pretty}.how li b{color:var(--ink)}
-.anim{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}.anim svg{width:100%;height:auto;display:block}
-.anim p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.how{display:grid;gap:10px}.how div{display:flex;gap:12px;align-items:flex-start}
+.how .tile{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--soft);color:var(--mag);flex:none}
+.how b{display:block}.how p{margin:0;color:var(--mut);font-size:14px;text-wrap:pretty}
+.anim{background:var(--bg);border-radius:12px;padding:10px}.anim svg{width:100%;height:auto;display:block}
 #sB{animation:slide 5s ease-in-out infinite}#cutL{animation:cut 5s ease-in-out infinite}
 @keyframes slide{0%,30%{transform:translateX(70px)}60%,100%{transform:translateX(0)}}
 @keyframes cut{0%,15%{opacity:1}28%,100%{opacity:0}}
-.faq details{background:var(--card);margin-bottom:8px}.faq details p{margin:0;padding:0 14px 14px;color:var(--mut);text-wrap:pretty}
-footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}footer a{color:var(--ink)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:900px){.main,.how{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}#sB,#cutL{animation:none}}
+.faq{margin-top:28px}.faq h2{font-size:20px}.faq details{background:var(--card);margin-bottom:8px}.faq details p{margin:0;padding:0 14px 14px;color:var(--mut);text-wrap:pretty}
+footer{color:var(--mut);font-size:14px;padding:24px 0 32px}footer a{color:var(--ink)}
+.hide{display:none!important}
+.pulse{animation:pulse 1.6s ease-in-out 2}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(230,0,126,.25)}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.view{position:static;order:-1}.fig{height:46vh}.stepper button span.l{display:none}.stepper button{justify-content:center}}
+@media(max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="band">
-  <div class="top">
-    <div><h1><span data-i="title">Fatiador de pôster</span><span class="dot"></span></h1>
-    <p class="sub" data-i="sub"></p></div>
-    <div class="lang" role="group" aria-label="Idioma / Language / Idioma">
-      <button data-l="pt">PT</button><button data-l="en">EN</button><button data-l="es">ES</button>
-    </div>
-  </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></symbol>
+<symbol id="i-collage" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 002 2h14M2 6h14a2 2 0 012 2v14"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+<symbol id="i-door" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M3 21h18"/><circle cx="15" cy="12" r=".9"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M3 9h18M5 9v11M19 9v11M3 9l2-3h14l2 3"/></symbol>
+<symbol id="i-wall" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.3h18M3 14.6h18M9 4v5.3M15 9.3v5.3M9 14.6V20"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 8v7M8 21l4-6 4 6M7 11h10"/></symbol>
+<symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.8L20 18M8.5 15.2L20 6"/></symbol>
+<symbol id="i-align" viewBox="0 0 24 24"><rect x="3" y="6" width="7" height="12" rx="1"/><rect x="14" y="6" width="7" height="12" rx="1"/><path d="M12 2v3M12 9v2M12 13v2M12 19v3"/></symbol>
+<symbol id="i-glue" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM8 7h8v14H8zM10.5 12h3"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 14h8v7H8z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+<symbol id="i-zip" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 3v2M12 7v2M12 11v2"/><rect x="10.5" y="14" width="3" height="4" rx=".5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-frame" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="11" rx="1"/><path d="M2 21h20M7 17h10v4"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></symbol>
+<symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4 4v5h5M4.6 9A8 8 0 1112 20"/></symbol>
+<symbol id="i-rotr" viewBox="0 0 24 24"><path d="M20 4v5h-5M19.4 9A8 8 0 1012 20"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></symbol>
+<symbol id="i-overlap" viewBox="0 0 24 24"><rect x="2" y="6" width="12" height="12" rx="1"/><rect x="10" y="6" width="12" height="12" rx="1"/><path d="M10 6v12M14 6v12" stroke-dasharray="2 2"/></symbol>
+<symbol id="i-butt" viewBox="0 0 24 24"><rect x="2.5" y="6" width="9.5" height="12" rx="1"/><rect x="12" y="6" width="9.5" height="12" rx="1"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r=".6"/><circle cx="6" cy="18" r="1"/><circle cx="12" cy="18" r=".6"/></symbol>
+<symbol id="i-ink" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></symbol>
+<symbol id="i-blank" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM4 4l16 16"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-margin" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><rect x="7.5" y="6.5" width="9" height="11" stroke-dasharray="2 2"/></symbol>
+<symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M4 12h16" /><rect x="4" y="7" width="16" height="10" rx="1"/></symbol>
+<symbol id="i-test" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M8 16h8M8 16v-2M10 16v-1M12 16v-2M14 16v-1M16 16v-2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+</svg>
+
+<header class="wrap">
+  <div class="brand"><img src="icon.svg" alt=""><span data-i="title">Fatiador de pôster</span></div>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button data-l="pt">PT</button><button data-l="en">EN</button><button data-l="es">ES</button></div>
+</header>
+
+<div class="wrap">
+  <ol class="stepper" id="stepper">
+    <li><button data-step="1"><span class="n">1</span><span class="l" data-i="step_1"></span></button></li>
+    <li><button data-step="2"><span class="n">2</span><span class="l" data-i="step_2"></span></button></li>
+    <li><button data-step="3"><span class="n">3</span><span class="l" data-i="step_3"></span></button></li>
+    <li><button data-step="4"><span class="n">4</span><span class="l" data-i="step_4"></span></button></li>
+  </ol>
 
   <div class="main">
     <div class="panel">
-      <section class="step">
-        <h3><b>1</b><span data-i="st1"></span></h3>
-        <div class="tabs" role="tablist" id="srcTabs"><button role="tab" data-src="file" data-i="src_file"></button><button role="tab" data-src="text" data-i="src_text"></button><button role="tab" data-src="mosaic" data-i="src_mosaic"></button></div>
+
+      <!-- ETAPA 1 -->
+      <section class="step" data-s="1">
+        <h2 data-i="q1"></h2>
+        <div class="choices" id="srcTabs">
+          <button class="choice" data-src="file"><span class="tile"><svg class="ic"><use href="#i-image"/></svg></span><span><b data-i="c_file"></b><small data-i="c_file_s"></small></span></button>
+          <button class="choice" data-src="text"><span class="tile"><svg class="ic"><use href="#i-text"/></svg></span><span><b data-i="c_text"></b><small data-i="c_text_s"></small></span></button>
+          <button class="choice" data-src="mosaic"><span class="tile"><svg class="ic"><use href="#i-collage"/></svg></span><span><b data-i="c_mosaic"></b><small data-i="c_mosaic_s"></small></span></button>
+        </div>
         <div id="srcfile">
-          <div class="drop" id="drop" tabindex="0" role="button"><b data-i="drop_b"></b><span data-i="drop_s"></span></div>
+          <div class="drop" id="drop" tabindex="0" role="button"><svg class="ic"><use href="#i-upload"/></svg><b data-i="drop_b"></b><span data-i="drop_s"></span></div>
           <input type="file" id="file" accept="image/*,.svg,application/pdf,.pdf,.json" hidden>
         </div>
         <div id="srctext" class="hide">
           <label><span data-i="b_text"></span><textarea id="bText"></textarea></label>
-          <div class="row3">
+          <div class="row3" style="margin-top:8px">
             <label><span data-i="b_font"></span><select id="bFont"><option>Archivo Black</option><option>Anton</option><option>Bebas Neue</option><option>Bangers</option><option>Pacifico</option><option>Lobster</option></select></label>
             <label><span data-i="b_color"></span><input type="color" id="bColor" value="#e6007e"></label>
             <label><span data-i="b_bg"></span><input type="color" id="bBg" value="#ffffff"></label>
           </div>
-          <button id="bGo" data-i="b_go"></button>
+          <button id="bGo" style="width:100%;margin-top:10px"><svg class="ic"><use href="#i-check"/></svg><span data-i="b_go"></span></button>
         </div>
         <div id="srcmosaic" class="hide">
-          <div class="drop" id="mDrop" tabindex="0" role="button"><b data-i="m_b"></b><span data-i="m_s"></span></div>
+          <div class="drop" id="mDrop" tabindex="0" role="button"><svg class="ic"><use href="#i-collage"/></svg><b data-i="m_b"></b><span data-i="m_s"></span></div>
           <input type="file" id="mFiles" accept="image/*" multiple hidden>
-          <label class="chk"><input type="checkbox" id="mGap" checked><span data-i="m_gap"></span></label>
+          <label class="opt" style="margin-top:10px"><svg class="ic"><use href="#i-grid"/></svg><span data-i="m_gap"></span><input type="checkbox" id="mGap" checked></label>
         </div>
-        <p class="note" id="srcInfo" aria-live="polite"></p>
+        <div class="chip hide" id="chip"><canvas id="chipThumb" width="108" height="108"></canvas><div><b id="srcInfo"></b><small><svg class="ic"><use href="#i-check"/></svg><span data-i="loaded"></span></small></div>
+          <button class="ghost" id="cropBtn" title="crop"><svg class="ic"><use href="#i-crop"/></svg><span data-i="crop_btn"></span></button></div>
+        <div class="nav"><span></span><button data-go="2" id="next1"><span data-i="next_size"></span><svg class="ic"><use href="#i-right"/></svg></button></div>
       </section>
 
-      <section class="step">
-        <h3><b>2</b><span data-i="st2"></span></h3>
-        <div class="seg" role="group"><button id="mSize" data-i="mode_size"></button><button id="mSheets" data-i="mode_sheets"></button></div>
-        <div id="boxSize">
-          <label><span data-i="preset_l"></span><select id="sizePreset">
-            <option value="" data-i="sp_custom"></option><option value="42,59.4">A2 · 42 × 59,4 cm</option><option value="59.4,84.1">A1 · 59,4 × 84,1 cm</option><option value="84.1,118.9">A0 · 84,1 × 118,9 cm</option>
-            <option value="50,70">50 × 70 cm</option><option value="60,90">60 × 90 cm</option>
-            <option value=",210" data-i="sp_door"></option><option value="120," data-i="sp_table"></option><option value="250," data-i="sp_wall"></option><option value=",100" data-i="sp_half"></option><option value=",170" data-i="sp_person"></option></select></label>
-          <div class="row" style="margin-top:10px">
-            <label><span data-i="tw"></span><input id="tw" type="number" min="5" max="2000" step="0.5" value="84" inputmode="decimal"></label>
-            <label><span data-i="th"></span><input id="th" type="number" min="5" max="2000" step="0.5" value="89" inputmode="decimal"></label>
+      <!-- ETAPA 2 -->
+      <section class="step hide" data-s="2">
+        <h2 data-i="q2"></h2>
+        <div class="seg" role="group"><button id="mSize"><svg class="ic"><use href="#i-ruler"/></svg><span data-i="by_size"></span></button><button id="mSheets"><svg class="ic"><use href="#i-grid"/></svg><span data-i="by_sheets"></span></button></div>
+        <div id="boxSize" style="display:flex;flex-direction:column;gap:12px">
+          <div class="grid3" id="presets">
+            <button class="mini" data-w="" data-h="210"><svg class="ic"><use href="#i-door"/></svg><span data-i="p_door"></span><small>2,10 m ↕</small></button>
+            <button class="mini" data-w="120" data-h=""><svg class="ic"><use href="#i-table"/></svg><span data-i="p_table"></span><small>1,20 m ↔</small></button>
+            <button class="mini" data-w="250" data-h=""><svg class="ic"><use href="#i-wall"/></svg><span data-i="p_wall"></span><small>2,50 m ↔</small></button>
+            <button class="mini" data-w="" data-h="170"><svg class="ic"><use href="#i-person"/></svg><span data-i="p_person"></span><small>1,70 m ↕</small></button>
+            <button class="mini" data-w="59.4" data-h="84.1"><svg class="ic"><use href="#i-paper"/></svg><span>A1</span><small>59 × 84 cm</small></button>
+            <button class="mini" data-w="84.1" data-h="118.9"><svg class="ic"><use href="#i-paper"/></svg><span>A0</span><small>84 × 119 cm</small></button>
           </div>
-          <p class="note" data-i="size_note" style="margin-top:6px"></p>
+          <div class="dims">
+            <label><span data-i="w_short"></span><input id="tw" type="number" min="5" max="2000" step="0.5" value="84" inputmode="decimal" placeholder="auto"></label>
+            <span class="x">×</span>
+            <label><span data-i="h_short"></span><input id="th" type="number" min="5" max="2000" step="0.5" value="89" inputmode="decimal" placeholder="auto"></label>
+          </div>
+          <p class="hint"><svg class="ic"><use href="#i-info"/></svg><span data-i="size_hint"></span></p>
         </div>
-        <div class="row hide" id="boxSheets">
+        <div class="dims hide" id="boxSheets">
           <label><span data-i="cols"></span><input id="cols" type="number" min="1" max="30" value="4" inputmode="numeric"></label>
+          <span class="x">×</span>
           <label><span data-i="rows"></span><input id="rows" type="number" min="1" max="30" value="3" inputmode="numeric"></label>
         </div>
-        <div id="physBox" class="hide">
-          <p class="note" id="physInfo"></p>
-          <div class="row" style="margin-top:8px"><label><span data-i="scale"></span><input id="scale" type="number" min="1" max="2000" value="100" inputmode="decimal"></label>
-          <button class="ghost" id="apply11" style="align-self:end" data-i="apply11"></button></div>
+        <div id="physBox" class="hide box" style="padding:12px">
+          <p class="hint" style="margin-bottom:8px"><svg class="ic"><use href="#i-ruler"/></svg><span id="physInfo"></span></p>
+          <div class="dims" style="grid-template-columns:1fr 1fr"><label><span data-i="scale"></span><input id="scale" type="number" min="1" max="2000" value="100" inputmode="decimal"></label><button class="ghost" id="apply11" style="align-self:end"><span data-i="apply11"></span></button></div>
         </div>
-        <div id="cmpBox"><p class="note" data-i="cmp_h" style="margin-bottom:6px"></p><div class="cmp" id="cmp"></div></div>
+        <div class="result">
+          <div class="big" id="sFinal">–</div>
+          <span><svg class="ic"><use href="#i-grid"/></svg><span data-i="s_pages"></span></span><b id="sPages">–</b>
+          <span><svg class="ic"><use href="#i-zoom"/></svg><span data-i="s_q"></span></span><b id="sQ" class="q">–</b>
+        </div>
+        <div class="warn"><svg class="ic"><use href="#i-info"/></svg><span id="warn" aria-live="polite"></span></div>
+        <div class="nav"><button class="ghost" data-go="1"><svg class="ic"><use href="#i-left"/></svg></button><button data-go="3"><span data-i="next_print"></span><svg class="ic"><use href="#i-right"/></svg></button></div>
       </section>
 
-      <section class="step">
-        <h3><b>3</b><span data-i="st3"></span></h3>
-        <div class="row">
-          <label><span data-i="paper"></span><select id="paper"><option>A4</option><option>A3</option><option value="Letter">Carta / Letter</option></select></label>
-          <label><span data-i="orient"></span><select id="orient"><option value="auto" data-i="o_auto"></option><option value="p" data-i="o_p"></option><option value="l" data-i="o_l"></option></select></label>
-        </div>
-      </section>
+      <!-- ETAPA 3 -->
+      <section class="step hide" data-s="3">
+        <h2 data-i="q3"></h2>
+        <div><p class="sub" data-i="paper_pick" style="margin-bottom:6px"></p><div class="grid2" id="cmp"></div></div>
+        <select id="paper" class="hide" aria-hidden="true"><option>A4</option><option>A3</option><option value="Letter">Carta</option></select><select id="orient" class="hide" aria-hidden="true"><option value="auto"></option><option value="p"></option><option value="l"></option></select>
+        <ul class="checks">
+          <li><i>100%</i><span data-i="chk1"></span></li>
+          <li><i><svg class="ic"><use href="#i-margin"/></svg></i><span data-i="chk2"></span></li>
+          <li><i><svg class="ic"><use href="#i-paper"/></svg></i><span data-i="chk3"></span></li>
+        </ul>
+        <button class="ghost" id="test"><svg class="ic"><use href="#i-test"/></svg><span data-i="gen_test"></span></button>
+        <button class="big" id="go"><svg class="ic"><use href="#i-download"/></svg><span id="goLabel"></span></button>
+        <div class="msg" id="msg" aria-live="polite"></div>
 
-      <div class="stats">
-        <div><span data-i="s_final"></span><b class="big" id="sFinal">–</b></div>
-        <div><span data-i="s_pages"></span><b id="sPages">–</b></div>
-        <div><span data-i="s_cell"></span><b id="sCell">–</b></div>
-        <div><span data-i="s_q"></span><b id="sQ" class="q">–</b></div>
-      </div>
-      <div class="warn" id="warn" aria-live="polite"></div>
-      <button id="go" data-i="gen"></button>
-      <button id="test" class="ghost" data-i="gen_test"></button>
-
-      <details id="adv"><summary data-i="adv"></summary><div>
-        <label><span data-i="mount"></span><select id="mount"><option value="overlap" data-i="mt_overlap"></option><option value="butt" data-i="mt_butt"></option></select></label>
-        <fieldset>
-          <legend data-i="margins"></legend>
-          <select id="preset" aria-label="preset"><option value="6,6,6,6" data-i="pr_safe"></option><option value="3,3,3,3" data-i="pr_min"></option><option value="3,3,12,3" data-i="pr_bottom"></option><option value="c" data-i="pr_custom"></option></select>
-          <div class="row4">
-            <label><span data-i="mt"></span><input id="mt" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
-            <label><span data-i="mr"></span><input id="mr" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
-            <label><span data-i="mb"></span><input id="mb" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
-            <label><span data-i="ml"></span><input id="ml" type="number" min="0" max="40" step="0.5" value="6" inputmode="decimal"></label>
+        <details id="adv"><summary><svg class="ic"><use href="#i-sliders"/></svg><span data-i="fine"></span><small data-i="fine_s"></small></summary><div class="in">
+          <p class="sub" data-i="o_mount_h"></p>
+          <div class="grid2" data-for="mount">
+            <button class="mini" data-val="overlap"><svg class="ic"><use href="#i-overlap"/></svg><span data-i="o_overlap"></span><small data-i="o_overlap_s"></small></button>
+            <button class="mini" data-val="butt"><svg class="ic"><use href="#i-butt"/></svg><span data-i="o_butt"></span><small data-i="o_butt_s"></small></button>
           </div>
-        </fieldset>
-        <div class="row">
-          <label id="ovWrap"><span data-i="overlap"></span><input id="overlap" type="number" min="0" max="50" step="1" value="12" inputmode="decimal"></label>
-          <label><span data-i="dpi"></span><select id="dpi"><option value="300">300 dpi</option><option value="200">200 dpi</option></select></label>
-        </div>
-        <label id="guideWrap"><span data-i="guide"></span><select id="guide"><option value="ticks" data-i="g_ticks"></option><option value="line" data-i="g_line"></option><option value="none" data-i="g_none"></option></select></label>
-        <div class="row">
-          <label><span data-i="effect"></span><select id="effect"><option value="none" data-i="fx_none"></option><option value="dots" data-i="fx_dots"></option><option value="dotsColor" data-i="fx_color"></option></select></label>
+          <select id="mount" class="hide"><option value="overlap"></option><option value="butt"></option></select>
+          <div class="dims" style="grid-template-columns:1fr 1fr" id="ovRow">
+            <label id="ovWrap"><span data-i="overlap"></span><input id="overlap" type="number" min="0" max="50" step="1" value="12" inputmode="decimal"></label>
+            <label id="guideWrap"><span data-i="guide"></span><select id="guide"><option value="ticks" data-i="g_ticks"></option><option value="line" data-i="g_line"></option><option value="none" data-i="g_none"></option></select></label>
+          </div>
+          <p class="sub" data-i="o_margins_h"></p>
+          <select id="preset" aria-label="preset"><option value="6,6,6,6" data-i="pr_safe"></option><option value="3,3,3,3" data-i="pr_min"></option><option value="3,3,12,3" data-i="pr_bottom"></option><option value="c" data-i="pr_custom"></option></select>
+          <div class="margins">
+            <span></span><input id="mt" type="number" min="0" max="40" step="0.5" value="6" aria-label="topo" inputmode="decimal"><span></span>
+            <input id="ml" type="number" min="0" max="40" step="0.5" value="6" aria-label="esquerda" inputmode="decimal"><div class="pg"></div><input id="mr" type="number" min="0" max="40" step="0.5" value="6" aria-label="direita" inputmode="decimal">
+            <span></span><input id="mb" type="number" min="0" max="40" step="0.5" value="6" aria-label="base" inputmode="decimal"><span></span>
+          </div>
+          <p class="sub" data-i="o_fx_h"></p>
+          <div class="grid3" data-for="effect">
+            <button class="mini" data-val="none"><svg class="ic"><use href="#i-image"/></svg><span data-i="fx_n"></span></button>
+            <button class="mini" data-val="dots"><svg class="ic"><use href="#i-dots"/></svg><span data-i="fx_d"></span></button>
+            <button class="mini" data-val="dotsColor"><svg class="ic" style="color:#1a9e5c"><use href="#i-dots"/></svg><span data-i="fx_c"></span></button>
+          </div>
+          <select id="effect" class="hide"><option value="none"></option><option value="dots"></option><option value="dotsColor"></option></select>
           <label id="dotWrap"><span data-i="dot"></span><input id="dotmm" type="number" min="2" max="40" step="0.5" value="6" inputmode="decimal"></label>
-        </div>
-        <label class="chk"><input type="checkbox" id="bgRemove"><span data-i="bg_remove"></span></label>
-        <label class="chk"><input type="checkbox" id="skipBlank" checked><span data-i="skip_blank"></span></label>
-        <label class="chk"><input type="checkbox" id="map" checked><span data-i="map_chk"></span></label>
-        <label class="chk"><input type="checkbox" id="backNum"><span data-i="back_num"></span></label>
-        <label class="chk"><input type="checkbox" id="ruler"><span data-i="ruler"></span></label>
-      </div></details>
+          <p class="sub" data-i="o_more_h"></p>
+          <label class="opt"><svg class="ic"><use href="#i-map"/></svg><span data-i="map_chk"></span><input type="checkbox" id="map" checked></label>
+          <label class="opt"><svg class="ic"><use href="#i-blank"/></svg><span data-i="skip_blank"></span><input type="checkbox" id="skipBlank" checked></label>
+          <label class="opt"><svg class="ic"><use href="#i-ink"/></svg><span data-i="bg_remove"></span><input type="checkbox" id="bgRemove"></label>
+          <label class="opt"><svg class="ic"><use href="#i-hash"/></svg><span data-i="back_num"></span><input type="checkbox" id="backNum"></label>
+          <label class="opt"><svg class="ic"><use href="#i-ruler"/></svg><span data-i="ruler"></span><input type="checkbox" id="ruler"></label>
+          <label><span data-i="dpi"></span><select id="dpi"><option value="300">300 dpi</option><option value="200">200 dpi</option></select></label>
+        </div></details>
 
-      <details><summary data-i="share"></summary><div>
-        <button class="ghost" id="zip" data-i="zip"></button>
-        <div class="row"><button class="ghost" id="saveProj" data-i="save_proj"></button><button class="ghost" id="openProj" data-i="open_proj"></button></div>
-        <input type="file" id="projFile" accept=".json,application/json" hidden>
-        <button class="ghost" id="copyLink" data-i="copy_link"></button>
-        <input id="linkOut" class="hide" readonly aria-label="link">
-      </div></details>
-      <div class="msg" id="msg" aria-live="polite"></div>
+        <details><summary><svg class="ic"><use href="#i-share"/></svg><span data-i="share"></span></summary><div class="in">
+          <div class="acts">
+            <button class="ghost" id="zip"><svg class="ic"><use href="#i-zip"/></svg><span data-i="zip"></span></button>
+            <button class="ghost" id="copyLink"><svg class="ic"><use href="#i-link"/></svg><span data-i="copy_link"></span></button>
+            <button class="ghost" id="saveProj"><svg class="ic"><use href="#i-save"/></svg><span data-i="save_proj"></span></button>
+            <button class="ghost" id="openProj"><svg class="ic"><use href="#i-folder"/></svg><span data-i="open_proj"></span></button>
+          </div>
+          <input type="file" id="projFile" accept=".json,application/json" hidden>
+          <input id="linkOut" class="hide" readonly aria-label="link">
+        </div></details>
+        <div class="nav"><button class="ghost" data-go="2"><svg class="ic"><use href="#i-left"/></svg></button><button data-go="4" class="ghost" style="flex:1"><span data-i="next_mount"></span><svg class="ic"><use href="#i-right"/></svg></button></div>
+      </section>
+
+      <!-- ETAPA 4 -->
+      <section class="step hide" data-s="4">
+        <h2 data-i="q4"></h2>
+        <div class="anim" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect x="20" y="20" width="150" height="140" fill="#fff" stroke="#bbb"/><rect x="30" y="30" width="130" height="120" fill="#3bceac"/>
+            <rect x="140" y="30" width="20" height="120" fill="#e6007e" opacity=".35"/>
+            <line x1="140" y1="22" x2="140" y2="28" stroke="#e6007e" stroke-width="2"/><line x1="140" y1="152" x2="140" y2="158" stroke="#e6007e" stroke-width="2"/>
+            <g id="sB"><rect x="140" y="30" width="140" height="120" fill="#ffd23f" stroke="#121212" stroke-width="1"/>
+            <g id="cutL"><rect x="130" y="20" width="10" height="140" fill="#fff" stroke="#bbb"/><line x1="140" y1="14" x2="140" y2="166" stroke="#121212" stroke-dasharray="4 3"/></g></g>
+            <text x="95" y="174" font-size="11" text-anchor="middle" fill="#888">1-1</text><text x="215" y="174" font-size="11" text-anchor="middle" fill="#888">1-2</text>
+          </svg>
+        </div>
+        <div class="how">
+          <div><span class="tile"><svg class="ic"><use href="#i-scissors"/></svg></span><span><b data-i="m1"></b><p id="m1s"></p></span></div>
+          <div><span class="tile"><svg class="ic"><use href="#i-align"/></svg></span><span><b data-i="m2"></b><p id="m2s"></p></span></div>
+          <div><span class="tile"><svg class="ic"><use href="#i-glue"/></svg></span><span><b data-i="m3"></b><p data-i="m3_s"></p></span></div>
+        </div>
+        <div class="nav"><button class="ghost" data-go="3"><svg class="ic"><use href="#i-left"/></svg></button><button class="ghost" id="restart" style="flex:1"><svg class="ic"><use href="#i-plus"/></svg><span data-i="restart"></span></button></div>
+      </section>
     </div>
 
     <div class="view">
-      <div class="tabs v" role="tablist" id="viewTabs"><button role="tab" data-v="grid" data-i="v_grid"></button><button role="tab" data-v="crop" data-i="v_crop"></button><button role="tab" data-v="wall" data-i="v_wall"></button><button role="tab" data-v="real" data-i="v_real"></button></div>
+      <div class="vtabs" role="tablist" id="viewTabs">
+        <button role="tab" data-v="grid"><svg class="ic"><use href="#i-grid"/></svg><span data-i="v_grid"></span></button>
+        <button role="tab" data-v="crop"><svg class="ic"><use href="#i-crop"/></svg><span data-i="v_crop"></span></button>
+        <button role="tab" data-v="wall"><svg class="ic"><use href="#i-frame"/></svg><span data-i="v_wall"></span></button>
+        <button role="tab" data-v="real"><svg class="ic"><use href="#i-zoom"/></svg><span data-i="v_real"></span></button>
+      </div>
       <div class="cropbar hide" id="cropBar">
-        <button class="ghost" id="rotL" aria-label="rotate left">⟲</button><button class="ghost" id="rotR" aria-label="rotate right">⟳</button>
-        <label><span data-i="aspect"></span><select id="aspect"><option value="orig" data-i="as_orig"></option><option value="target" data-i="as_target"></option><option value="1">1:1</option><option value="0.8">4:5</option><option value="0.75">3:4</option><option value="0.6667">2:3</option><option value="0.7071">A (√2)</option><option value="1.3333">4:3</option><option value="1.7778">16:9</option></select></label>
-        <label><span data-i="zoom"></span><input type="range" id="zoom" min="1" max="5" step="0.01" value="1"></label>
-        <button class="ghost" id="cropReset" data-i="reset"></button>
+        <button class="ghost" id="rotL" title="⟲" aria-label="rotate left"><svg class="ic"><use href="#i-rotl"/></svg></button><button class="ghost" id="rotR" aria-label="rotate right"><svg class="ic"><use href="#i-rotr"/></svg></button>
+        <select id="aspect" aria-label="ratio"><option value="orig" data-i="as_orig"></option><option value="target" data-i="as_target"></option><option value="1">1:1</option><option value="0.8">4:5</option><option value="0.75">3:4</option><option value="0.6667">2:3</option><option value="0.7071">A (√2)</option><option value="1.3333">4:3</option><option value="1.7778">16:9</option></select>
+        <label><svg class="ic"><use href="#i-zoom"/></svg><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="zoom"></label>
+        <button class="ghost" id="cropReset" aria-label="reset"><svg class="ic"><use href="#i-reset"/></svg></button>
       </div>
       <div class="fig"><canvas id="cv" role="img" aria-label="preview"></canvas></div>
       <div class="leg" id="legend"><span><i style="background:var(--mag)"></i><span data-i="leg_div"></span></span><span><i style="background:rgba(230,0,126,.3)"></i><span data-i="leg_ov"></span></span><span><i style="background:#8888"></i><span data-i="leg_skip"></span></span></div>
-      <p class="note" id="viewHint"></p>
+      <p class="hint"><svg class="ic"><use href="#i-info"/></svg><span id="viewHint"></span></p>
     </div>
   </div>
 
-  <div class="sheets">
-    <div class="shead"><div><h2 data-i="sheets_h"></h2><p data-i="sheets_hint"></p></div>
-      <div class="b"><button class="ghost" id="all" data-i="all"></button><button class="ghost" id="none" data-i="none"></button></div></div>
-    <div class="grid" id="sheetGrid" role="group"></div>
+  <div class="box sheets hide" id="sheetsBox">
+    <div class="shead"><h2><svg class="ic"><use href="#i-grid"/></svg><span data-i="pick_sheets"></span></h2>
+      <div><button class="ghost" id="all"><span data-i="all"></span></button><button class="ghost" id="none"><span data-i="none"></span></button></div></div>
+    <div class="sgrid" id="sheetGrid" role="group"></div>
   </div>
-</div>
 
-<div class="band how">
-  <div><h2 data-i="how_p_h"></h2><ol data-ih="how_p"></ol></div>
-  <div><h2 data-i="how_m_h"></h2><ol data-ih="how_m"></ol></div>
-  <div class="anim" aria-hidden="true">
-    <svg viewBox="0 0 320 180">
-      <rect x="20" y="20" width="150" height="140" fill="#fff" stroke="#bbb"/>
-      <rect x="30" y="30" width="130" height="120" fill="#3bceac"/>
-      <rect x="140" y="30" width="20" height="120" fill="#e6007e" opacity=".35"/>
-      <line x1="140" y1="22" x2="140" y2="28" stroke="#e6007e" stroke-width="2"/><line x1="140" y1="152" x2="140" y2="158" stroke="#e6007e" stroke-width="2"/>
-      <g id="sB"><rect x="140" y="30" width="140" height="120" fill="#ffd23f" stroke="#121212" stroke-width="1"/>
-      <g id="cutL"><rect x="130" y="20" width="10" height="140" fill="#fff" stroke="#bbb"/><line x1="140" y1="14" x2="140" y2="166" stroke="#121212" stroke-dasharray="4 3"/></g></g>
-      <text x="95" y="174" font-size="11" text-anchor="middle" fill="#888">1-1</text><text x="215" y="174" font-size="11" text-anchor="middle" fill="#888">1-2</text>
-    </svg>
-    <p data-i="anim_cap"></p>
-  </div>
+  <section class="faq" id="faqBox"><h2 data-i="faq_h"></h2><div id="faq"></div></section>
+  <footer data-ih="footer"></footer>
 </div>
-
-<div class="band faq"><h2 data-i="faq_h"></h2><div id="faq"></div></div>
-<footer class="band" data-ih="footer"></footer>
 
 <script>
+
 {
 const T={
 pt:{title:'Fatiador de pôster',sub:'Transforma uma imagem, PDF ou SVG em várias folhas com margem de impressora e faixa para colar uma sobre a outra. Gera um PDF pronto para imprimir em tamanho real. Nada sai do seu computador.',
@@ -350,6 +466,33 @@ map_title:'Mapa de montaje',map_info:'Póster montado: {w} x {h} cm   |   {n} ho
 test_title:'Hoja de prueba de escala',test_l1:'Mide las reglas: cada una debe tener exactamente 100 mm (10 cm).',test_l2:'Si da menos, la impresora está reduciendo: usa Tamaño real / 100% y desactiva "Ajustar a la página".',test_l3:'El rectángulo fino marca el área útil con los márgenes elegidos. Debe aparecer entero en el papel.',
 demo1:'Ejemplo',demo2:'arrastra tu imagen al lado',pdf_pages:'PDF con {n} páginas: usando la primera.',loading:'Cargando…',cm:'cm',person:'1,70 m',sofa:'sofá 2 m'}};
 
+
+const NT={
+pt:{step_1:'Imagem',step_2:'Tamanho',step_3:'Imprimir',step_4:'Montar',q1:'O que você quer imprimir?',c_file:'Imagem ou arquivo',c_file_s:'Foto, desenho, PDF ou SVG',c_text:'Faixa de texto',c_text_s:'Uma frase em letras grandes',c_mosaic:'Colagem de fotos',c_mosaic_s:'Várias fotos num painel',
+drop_b:'Escolher arquivo',drop_s:'ou arraste aqui · JPG, PNG, PDF, SVG',loaded:'Pronto',crop_btn:'Enquadrar',next_size:'Escolher tamanho',next_print:'Escolher papel',next_mount:'Como montar',
+q2:'Qual tamanho na parede?',by_size:'Por medida',by_sheets:'Por folhas',p_door:'Porta',p_table:'Mesa',p_wall:'Parede',p_person:'Pessoa',w_short:'Largura (cm)',h_short:'Altura (cm)',size_hint:'Deixe um campo vazio e ele segue a proporção da imagem.',
+q3:'Escolha o papel e baixe',paper_pick:'Papel da impressora',chk1:'Imprima em tamanho real (100%)',chk2:'Desligue o "sem margens"',chk3:'Escolha o tipo de papel certo',gen_test:'Imprimir régua de teste primeiro',dl_n:'Baixar PDF · {n} páginas',
+fine:'Ajustes finos',fine_s:'margens, montagem, efeitos',o_mount_h:'Como as folhas se juntam',o_overlap:'Sobrepor',o_overlap_s:'uma cobre a outra',o_butt:'Encostar',o_butt_s:'sem cola',o_margins_h:'Margem branca da folha (mm)',o_fx_h:'Visual',fx_n:'Normal',fx_d:'Pontos',fx_c:'Pontos cor',o_more_h:'Extras',
+share:'Exportar e compartilhar',zip:'Imagens (ZIP)',copy_link:'Copiar link',save_proj:'Salvar projeto',open_proj:'Abrir projeto',
+q4:'Monte o pôster',m1:'Corte',m1_o:'Tire a borda branca da esquerda e de cima. A folha 1-1 fica inteira.',m1_b:'Tire todas as bordas brancas de cada folha.',m2:'Alinhe',m2_o:'Encoste a beira cortada nas marquinhas magenta da folha vizinha.',m2_b:'Junte as folhas lado a lado, na ordem da página-mapa.',m3:'Cole',m3_s:'Monte linha por linha, da esquerda para a direita. No fim, apare a borda de fora.',restart:'Fazer outro pôster',
+s_pages:'Folhas',s_q:'Qualidade',pick_sheets:'Escolha as folhas que vão para o PDF',h_grid:'Toque num quadro para tirar ou pôr a folha.',h_crop:'Arraste para escolher o pedaço. Gire e dê zoom na barra acima.',h_wall:'Em escala: pessoa de 1,70 m e sofá de 2 m.',h_real:'Um trecho no tamanho impresso (aproximado). Arraste para mover.'},
+en:{step_1:'Image',step_2:'Size',step_3:'Print',step_4:'Assemble',q1:'What do you want to print?',c_file:'Image or file',c_file_s:'Photo, drawing, PDF or SVG',c_text:'Text banner',c_text_s:'A phrase in big letters',c_mosaic:'Photo collage',c_mosaic_s:'Several photos in one panel',
+drop_b:'Choose a file',drop_s:'or drop it here · JPG, PNG, PDF, SVG',loaded:'Ready',crop_btn:'Crop',next_size:'Choose size',next_print:'Choose paper',next_mount:'How to assemble',
+q2:'How big on the wall?',by_size:'By size',by_sheets:'By sheets',p_door:'Door',p_table:'Table',p_wall:'Wall',p_person:'Person',w_short:'Width (cm)',h_short:'Height (cm)',size_hint:'Leave one field empty and it follows the image proportions.',
+q3:'Pick the paper and download',paper_pick:'Printer paper',chk1:'Print at actual size (100%)',chk2:'Turn off "borderless"',chk3:'Choose the right paper type',gen_test:'Print the test ruler first',dl_n:'Download PDF · {n} pages',
+fine:'Fine tuning',fine_s:'margins, assembly, effects',o_mount_h:'How the sheets join',o_overlap:'Overlap',o_overlap_s:'one covers the other',o_butt:'Butt',o_butt_s:'no glue',o_margins_h:'White sheet margin (mm)',o_fx_h:'Look',fx_n:'Normal',fx_d:'Dots',fx_c:'Colour dots',o_more_h:'Extras',
+share:'Export and share',zip:'Images (ZIP)',copy_link:'Copy link',save_proj:'Save project',open_proj:'Open project',
+q4:'Assemble the poster',m1:'Cut',m1_o:'Trim the white border on the left and top. Sheet 1-1 stays whole.',m1_b:'Trim every white border off each sheet.',m2:'Align',m2_o:'Butt the cut edge against the magenta marks on the next sheet.',m2_b:'Join the sheets edge to edge, in map order.',m3:'Glue',m3_s:'Work row by row, left to right. Trim the outer border at the end.',restart:'Make another poster',
+s_pages:'Sheets',s_q:'Quality',pick_sheets:'Choose the sheets that go in the PDF',h_grid:'Tap a panel to take a sheet out or put it back.',h_crop:'Drag to choose the part. Rotate and zoom in the bar above.',h_wall:'To scale: 1.70 m person and 2 m sofa.',h_real:'A piece at printed size (approximate). Drag to move.'},
+es:{step_1:'Imagen',step_2:'Tamaño',step_3:'Imprimir',step_4:'Montar',q1:'¿Qué quieres imprimir?',c_file:'Imagen o archivo',c_file_s:'Foto, dibujo, PDF o SVG',c_text:'Pancarta de texto',c_text_s:'Una frase en letras grandes',c_mosaic:'Collage de fotos',c_mosaic_s:'Varias fotos en un panel',
+drop_b:'Elegir archivo',drop_s:'o arrástralo aquí · JPG, PNG, PDF, SVG',loaded:'Listo',crop_btn:'Encuadrar',next_size:'Elegir tamaño',next_print:'Elegir papel',next_mount:'Cómo montar',
+q2:'¿Qué tamaño en la pared?',by_size:'Por medida',by_sheets:'Por hojas',p_door:'Puerta',p_table:'Mesa',p_wall:'Pared',p_person:'Persona',w_short:'Ancho (cm)',h_short:'Alto (cm)',size_hint:'Deja un campo vacío y sigue la proporción de la imagen.',
+q3:'Elige el papel y descarga',paper_pick:'Papel de la impresora',chk1:'Imprime a tamaño real (100%)',chk2:'Desactiva "sin bordes"',chk3:'Elige el tipo de papel correcto',gen_test:'Imprimir primero la regla de prueba',dl_n:'Descargar PDF · {n} páginas',
+fine:'Ajustes finos',fine_s:'márgenes, montaje, efectos',o_mount_h:'Cómo se unen las hojas',o_overlap:'Superponer',o_overlap_s:'una cubre la otra',o_butt:'Juntar',o_butt_s:'sin pegar',o_margins_h:'Margen blanco de la hoja (mm)',o_fx_h:'Aspecto',fx_n:'Normal',fx_d:'Puntos',fx_c:'Puntos color',o_more_h:'Extras',
+share:'Exportar y compartir',zip:'Imágenes (ZIP)',copy_link:'Copiar enlace',save_proj:'Guardar proyecto',open_proj:'Abrir proyecto',
+q4:'Monta el póster',m1:'Corta',m1_o:'Quita el borde blanco de la izquierda y de arriba. La hoja 1-1 queda entera.',m1_b:'Quita todos los bordes blancos de cada hoja.',m2:'Alinea',m2_o:'Junta el borde cortado con las marquitas magenta de la hoja vecina.',m2_b:'Junta las hojas borde con borde, en el orden del mapa.',m3:'Pega',m3_s:'Monta fila por fila, de izquierda a derecha. Al final, recorta el borde exterior.',restart:'Hacer otro póster',
+s_pages:'Hojas',s_q:'Calidad',pick_sheets:'Elige las hojas que van al PDF',h_grid:'Toca un cuadro para quitar o poner la hoja.',h_crop:'Arrastra para elegir la parte. Gira y haz zoom en la barra de arriba.',h_wall:'A escala: persona de 1,70 m y sofá de 2 m.',h_real:'Un trozo a tamaño impreso (aproximado). Arrastra para mover.'}};
+for(const l in NT)Object.assign(T[l],NT[l]);
 const $=id=>document.getElementById(id);
 const PAPERS={A4:[210,297],A3:[297,420],Letter:[215.9,279.4]};
 const SITE='https://studiosvouves-oss.github.io/fatiador-de-poster/';
@@ -372,7 +515,7 @@ function applyLang(){document.documentElement.lang=lang==='pt'?'pt-BR':lang;docu
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   $('faq').innerHTML='';t('faq').forEach(([q,a])=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');s.textContent=q;p.textContent=a;d.append(s,p);$('faq').append(d)});
   if(!$('bText').dataset.touched)$('bText').value=t('b_def');
-  if(isDemo){base=demo();process(true)}else refresh();setView(view)}
+  syncAdv();if(isDemo){base=demo();process(true)}else refresh();setView(view)}
 
 function demo(){const c=document.createElement('canvas');c.width=840;c.height=891;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,840,891);g.addColorStop(0,'#ffd23f');g.addColorStop(1,'#3bceac');x.fillStyle=g;x.fillRect(0,0,840,891);
@@ -527,18 +670,23 @@ function sheetsUI(o,L){const g=$('sheetGrid');if(!L){g.innerHTML='';return}const
     const sp=document.createElement('span'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!off;cb.setAttribute('aria-label',`${t('pdf_sheet')} ${r+1}-${c+1}`);cb.onchange=()=>toggle(r,c);
     sp.append(cb,document.createTextNode(`${r+1}-${c+1}`));d.append(cvs,sp);if(blank.has(k)){const em=document.createElement('em');em.textContent=t('blank');d.append(em)}g.append(d)}}
 function stats(o,L){const w=[],set=(id,v)=>$(id).textContent=v;
-  if(!L){['sFinal','sPages','sCell','sQ'].forEach(i=>set(i,'–'));$('warn').textContent=o.mode==='size'&&!isFinite(o.tw)&&!isFinite(o.th)?t('warn_size'):t('warn_bad');$('go').disabled=$('zip').disabled=true;return}
+  if(!L){['sFinal','sPages','sQ'].forEach(i=>set(i,'–'));$('goLabel').textContent=t('gen');$('warn').textContent=o.mode==='size'&&!isFinite(o.tw)&&!isFinite(o.th)?t('warn_size'):t('warn_bad');$('go').disabled=$('zip').disabled=true;return}
   $('go').disabled=$('zip').disabled=false;const n=L.cols*L.rows;let on=0,bl=0;for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){const k=r+'-'+c;if(!excluded(o,k))on++;else if(!skip.has(k))bl++}
-  set('sFinal',`${nf(L.W/10)} × ${nf(L.H/10)} ${t('cm')}`);set('sPages',`${on===n?n:on+' / '+n} · ${L.cols} × ${L.rows} · ${o.paper} ${(L.land?t('o_l'):t('o_p')).toLowerCase()}`);
-  set('sCell',`${nf(L.cwm,1)} × ${nf(L.chm,1)} mm`);
+  set('sFinal',`${nf(L.W/10)} × ${nf(L.H/10)} ${t('cm')}`);set('sPages',`${on===n?n:on+' / '+n} · ${L.cols} × ${L.rows} · ${o.paper==='Letter'?'Carta':o.paper} ${(L.land?t('o_l'):t('o_p')).toLowerCase()}`);
+  const pages=on*(o.backNum?2:1)+(o.map&&on?1:0);if(!$('go').disabled||true)$('goLabel').textContent=t('dl_n',{n:pages});
   const d=25.4/L.s,vec=src&&src.kind!=='bitmap',q=vec||o.effect!=='none'||d>=150?'great':d>=90?'ok':'bad';const el=$('sQ');el.innerHTML='';const i=document.createElement('i');
   i.style.background=q==='great'?'#1a9e5c':q==='ok'?'#e0a800':'#d4183d';el.append(i,document.createTextNode(vec&&o.effect==='none'?t('q_vec'):`${t('q_'+q)}${o.effect==='none'?' · '+Math.round(d)+' dpi':''}`));
   if(on===0)w.push(t('warn_none'));if(bl)w.push(t('warn_blank',{n:bl}));if(q==='bad')w.push(t('warn_low'));if(!o.butt&&o.o<5&&n>1)w.push(t('warn_ov'));if(n>60)w.push(t('warn_many'));$('warn').textContent=w.join(' ')}
-function compare(o,L){const box=$('cmpBox'),c=$('cmp');if(o.mode!=='size'||!L){box.classList.add('hide');return}box.classList.remove('hide');c.innerHTML='';
-  const list=[];for(const p of ['A4','A3','Letter'])for(const land of [false,true]){const R=computeFor({...o,paper:p},land);if(R)list.push({p,land,n:R.cols*R.rows})}
-  list.sort((a,b)=>a.n-b.n).forEach(it=>{const b=document.createElement('button'),bb=document.createElement('b');bb.textContent=t('cmp_n',{n:it.n});
-    b.append(bb,document.createTextNode(`${it.p==='Letter'?'Carta':it.p} ${(it.land?t('o_l'):t('o_p')).toLowerCase()}`));b.setAttribute('aria-pressed',it.p===L.paper&&it.land===L.land);
-    b.onclick=()=>{$('paper').value=it.p;$('orient').value=it.land?'l':'p';refresh()};c.append(b)})}
+function picto(cols,rows,land){const W=land?34:26,H=land?26:34,n=Math.max(cols,rows),cw=W/cols,ch=H/rows;let r='';for(let y=0;y<rows&&rows*cols<=64;y++)for(let x=0;x<cols;x++)r+=`<rect x="${(x*cw+.6).toFixed(1)}" y="${(y*ch+.6).toFixed(1)}" width="${(cw-1.2).toFixed(1)}" height="${(ch-1.2).toFixed(1)}" rx="1" fill="#e6007e" opacity=".75"/>`;
+  return `<svg width="38" height="38" viewBox="-2 -2 38 38"><rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="currentColor" stroke-width="1"/>${r}</svg>`}
+function compare(o,L){const c=$('cmp');c.innerHTML='';if(!L)return;const list=[];
+  for(const p of ['A4','A3','Letter'])for(const land of [false,true]){const R=computeFor({...o,paper:p},land);if(R)list.push({p,land,R})}
+  if(o.mode==='size')list.sort((a,b)=>a.R.cols*a.R.rows-b.R.cols*b.R.rows);else list.sort((a,b)=>b.R.W*b.R.H-a.R.W*a.R.H);
+  list.forEach(it=>{const b=document.createElement('button');b.className='paper';const n=it.R.cols*it.R.rows;
+    b.innerHTML=picto(it.R.cols,it.R.rows,it.land)+'<span><b></b><small></small></span>';
+    b.querySelector('b').textContent=o.mode==='size'?t('cmp_n',{n}):`${nf(it.R.W/10,0)} × ${nf(it.R.H/10,0)} cm`;
+    b.querySelector('small').textContent=`${it.p==='Letter'?'Carta':it.p} · ${(it.land?t('o_l'):t('o_p')).toLowerCase()}`;
+    b.setAttribute('aria-pressed',it.p===L.paper&&it.land===L.land);b.onclick=()=>{$('paper').value=it.p;$('orient').value=it.land?'l':'p';refresh()};c.append(b)})}
 
 let rq=0;function refresh(){clearTimeout(rq);rq=setTimeout(()=>{const o=opts(),L=layout(o);sheetsUI(o,L);stats(o,L);compare(o,L);draw();save()},16)}
 function collect(){const v={lang,mode,crop};IDS.forEach(i=>v[i]=$(i).value);CHK.forEach(i=>v[i]=$(i).checked);return v}
@@ -546,7 +694,7 @@ function applySettings(v){if(!v)return;IDS.forEach(i=>{if(v[i]!=null)$(i).value=
 function save(){store.set('fatiador:v3',collect())}
 function setMode(m){mode=m;$('mSheets').setAttribute('aria-pressed',m==='sheets');$('mSize').setAttribute('aria-pressed',m==='size');
   $('boxSheets').classList.toggle('hide',m!=='sheets');$('boxSize').classList.toggle('hide',m!=='size');refresh()}
-function syncAdv(){const butt=$('mount').value==='butt';$('ovWrap').classList.toggle('hide',butt);$('guideWrap').classList.toggle('hide',butt);$('dotWrap').classList.toggle('hide',$('effect').value==='none')}
+function syncAdv(){document.querySelectorAll('[data-for]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.val===$(g.dataset.for).value)));const bt=$('mount').value==='butt';$('m1s').textContent=t(bt?'m1_b':'m1_o');$('m2s').textContent=t(bt?'m2_b':'m2_o');const butt=bt;$('ovRow').classList.toggle('hide',butt);$('dotWrap').classList.toggle('hide',$('effect').value==='none')}
 
 /* ---------- entrada de arquivos ---------- */
 const IDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('fatiador',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
@@ -554,7 +702,7 @@ const IDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('fatiado
   async get(){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get('last');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}};
 function setSource(s,keepCrop){src=s;isDemo=false;if(!keepCrop)crop={rot:0,zoom:1,cx:.5,cy:.5,aspect:$('aspect').value||'orig'};$('zoom').value=crop.zoom;$('aspect').value=crop.aspect;
   realCenter=null;skip.clear();force.clear();blankKey='';base=s.kind==='bitmap'?s.el:null;
-  $('physBox').classList.toggle('hide',!s.mmW);if(s.mmW)$('physInfo').textContent=t('phys',{w:nf(s.mmW/10),h:nf(s.mmH/10)});setView(view);process(true)}
+  $('physBox').classList.toggle('hide',!s.mmW);showChip(s);if(s.mmW)$('physInfo').textContent=t('phys',{w:nf(s.mmW/10),h:nf(s.mmH/10)});setView(view);process(true)}
 async function loadFile(file,keepCrop){if(!file)return;const nm=file.name||'imagem',low=nm.toLowerCase();name=nm.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_')||'poster';$('srcInfo').textContent=t('loading');
   try{if(low.endsWith('.json')||file.type==='application/json')return openProject(file);
     if(file.type==='application/pdf'||low.endsWith('.pdf'))await loadPdf(file);
@@ -576,7 +724,7 @@ async function loadPdf(file){const lib=await pdfjs(),doc=await lib.getDocument({
   const ps=3000/Math.max(vp.width,vp.height),v2=page.getViewport({scale:ps}),c=document.createElement('canvas');c.width=Math.round(v2.width);c.height=Math.round(v2.height);
   await page.render({canvasContext:c.getContext('2d'),viewport:v2}).promise;const mmW=vp.width/K,mmH=vp.height/K;
   setSource({kind:'pdf',el:c,page,ps,file,name:file.name,mmW,mmH});$('srcInfo').textContent=`${file.name} · PDF · ${nf(mmW/10)} × ${nf(mmH/10)} cm`+(doc.numPages>1?' · '+t('pdf_pages',{n:doc.numPages}):'');use11()}
-function use11(){if(!src||!src.mmW)return;const s=Math.max(1,num('scale',100))/100;$('tw').value=+(src.mmW*s/10).toFixed(2);$('th').value=+(src.mmH*s/10).toFixed(2);$('sizePreset').value='';setMode('size')}
+function use11(){if(!src||!src.mmW)return;const s=Math.max(1,num('scale',100))/100;$('tw').value=+(src.mmW*s/10).toFixed(2);$('th').value=+(src.mmH*s/10).toFixed(2);presetMark();setMode('size')}
 
 async function makeBanner(){const txt=$('bText').value.trim()||t('b_def'),font=$('bFont').value;try{await document.fonts.load(`400 200px "${font}"`)}catch(e){}
   const lines=txt.split('\n'),fs=600,c=document.createElement('canvas'),x=c.getContext('2d');x.font=`400 ${fs}px "${font}",sans-serif`;
@@ -651,7 +799,7 @@ async function saveFile(blob,fn){let ok=false;try{const d=window.claude&&await w
   if(!ok){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}}
 function listSheets(o,L){const l=[];for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++)if(!excluded(o,r+'-'+c))l.push([r,c]);return l}
 function tileDpi(o,T2){let d=o.dpi;const area=v=>(T2.iw/25.4*v)*(T2.ih/25.4*v);while(area(d)>MAXPX&&d>100)d-=25;return d}
-async function busy(btn,fn){const label=btn.textContent;btn.disabled=true;try{await fn(s=>{btn.textContent=s;msg(s)})}catch(e){msg(t('msg_err')+(e&&e.message||e))}finally{btn.disabled=false;btn.textContent=label}}
+async function busy(btn,fn){const el=btn.querySelector('span')||btn,label=el.textContent;btn.disabled=true;try{await fn(s=>{el.textContent=s;msg(s)})}catch(e){msg(t('msg_err')+(e&&e.message||e))}finally{btn.disabled=false;el.textContent=label;refresh()}}
 $('go').onclick=()=>{const o=opts(),L=layout(o);if(!L)return;const list=listSheets(o,L);if(!list.length)return;
   busy($('go'),async say=>{const pages=[];if(o.map)pages.push(await mapPage(o,L));const cv2=document.createElement('canvas'),x=cv2.getContext('2d');
     for(const[i,[r,c]]of list.entries()){say(t('gen_n',{a:i+1,b:list.length}));await new Promise(q=>setTimeout(q,0));
@@ -697,18 +845,17 @@ function readQuery(){try{const q=new URLSearchParams(location.search);if(![...q.
 
 /* ---------- eventos ---------- */
 ['cols','rows','paper','orient','overlap','dpi','guide','map','skipBlank','backNum','ruler','dotmm'].forEach(i=>$(i).addEventListener('input',refresh));
-['tw','th'].forEach(i=>$(i).addEventListener('input',()=>{$('sizePreset').value='';if(crop.aspect==='target')process();else refresh()}));
+['tw','th'].forEach(i=>$(i).addEventListener('input',()=>{presetMark();if(crop.aspect==='target')process();else refresh()}));
 ['mount','effect'].forEach(i=>$(i).addEventListener('input',()=>{syncAdv();refresh()}));
 $('bgRemove').addEventListener('input',()=>process(true));
 ['mt','mr','mb','ml'].forEach(i=>$(i).addEventListener('input',()=>{const v=['mt','mr','mb','ml'].map(j=>$(j).value).join(',');$('preset').value=[...$('preset').options].some(op=>op.value===v)?v:'c';refresh()}));
 $('preset').addEventListener('input',()=>{const v=$('preset').value;if(v!=='c'){const p=v.split(',');['mt','mr','mb','ml'].forEach((j,i)=>$(j).value=p[i])}refresh()});
-$('sizePreset').addEventListener('input',()=>{const v=$('sizePreset').value;if(!v)return;const[a,b]=v.split(',');$('tw').value=a;$('th').value=b;if(crop.aspect==='target')process();else refresh()});
 $('mSheets').onclick=()=>setMode('sheets');$('mSize').onclick=()=>setMode('size');$('apply11').onclick=use11;
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;applyLang()});
 function tabKeys(el,sel,fn){el.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const bs=[...el.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();fn(n)})}
 document.querySelectorAll('#viewTabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));tabKeys($('viewTabs'),'',b=>setView(b.dataset.v));
-function setSrcTab(s){document.querySelectorAll('#srcTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.src===s));['file','text','mosaic'].forEach(k=>$('src'+k).classList.toggle('hide',k!==s))}
-document.querySelectorAll('#srcTabs button').forEach(b=>b.onclick=()=>setSrcTab(b.dataset.src));tabKeys($('srcTabs'),'',b=>setSrcTab(b.dataset.src));
+function setSrcTab(s){document.querySelectorAll('#srcTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===s));['file','text','mosaic'].forEach(k=>$('src'+k).classList.toggle('hide',k!==s))}
+document.querySelectorAll('#srcTabs button').forEach(b=>b.onclick=()=>setSrcTab(b.dataset.src));
 $('all').onclick=()=>{skip.clear();blank.forEach(k=>force.add(k));refresh()};$('none').onclick=()=>{const L=layout(opts());if(!L)return;for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++)skip.add(r+'-'+c);force.clear();refresh()};
 $('rotL').onclick=()=>{crop.rot=(crop.rot+270)%360;draw();process(true)};$('rotR').onclick=()=>{crop.rot=(crop.rot+90)%360;draw();process(true)};
 $('aspect').addEventListener('input',()=>{crop.aspect=$('aspect').value;clampCrop();draw();process(true)});
@@ -722,11 +869,31 @@ pick($('mDrop'),$('mFiles'),fs=>makeMosaic(fs));$('mFiles').onchange=e=>makeMosa
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();const fs=e.dataTransfer.files;if(fs.length>1)makeMosaic(fs);else loadFile(fs[0])});
 document.addEventListener('paste',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)loadFile(it.getAsFile())});
 
+
+/* ---------- etapas e componentes visuais ---------- */
+let step=1;
+function setStep(n){step=n;document.querySelectorAll('.step').forEach(s=>s.classList.toggle('hide',+s.dataset.s!==n));
+  document.querySelectorAll('#stepper button').forEach(b=>{const k=+b.dataset.step;b.toggleAttribute('aria-current',k===n);if(k===n)b.setAttribute('aria-current','step');b.classList.toggle('done',k<n)});
+  $('sheetsBox').classList.toggle('hide',n!==3);
+  setView(n===1?(src&&src.kind==='bitmap'&&!isDemo?'crop':'grid'):n===2?'wall':'grid');
+  if(innerWidth<900)document.querySelector('.panel').scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('#stepper button').forEach(b=>b.onclick=()=>setStep(+b.dataset.step));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setStep(+b.dataset.go));
+document.querySelectorAll('[data-for]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=$(g.dataset.for);s.value=b.dataset.val;s.dispatchEvent(new Event('input'))}));
+function presetMark(){const w=$('tw').value,h=$('th').value;document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w&&b.dataset.h===h))}
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{$('tw').value=b.dataset.w;$('th').value=b.dataset.h;presetMark();setMode('size');if(crop.aspect==='target')process();else refresh()});
+function showChip(s){const ch=$('chip');ch.classList.toggle('hide',isDemo);if(isDemo)return;const c=$('chipThumb'),x=c.getContext('2d'),e=s.el;x.fillStyle='#fff';x.fillRect(0,0,108,108);
+  const k=Math.max(108/e.width,108/e.height);x.drawImage(e,(108-e.width*k)/2,(108-e.height*k)/2,e.width*k,e.height*k);$('cropBtn').classList.toggle('hide',s.kind!=='bitmap');
+  const n=$('next1');n.classList.remove('pulse');void n.offsetWidth;n.classList.add('pulse')}
+$('cropBtn').onclick=()=>setView('crop');
+$('restart').onclick=()=>{isDemo=true;base=demo();src={kind:'bitmap',el:base,name:'demo'};crop={rot:0,zoom:1,cx:.5,cy:.5,aspect:'orig'};$('chip').classList.add('hide');IDB.put(null);process(true);setStep(1)};
+presetMark();
 if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
-applySettings(store.get('fatiador:v3'));readQuery();syncAdv();setSrcTab('file');setMode(mode);base=demo();src={kind:'bitmap',el:base,name:'demo'};applyLang();
+applySettings(store.get('fatiador:v3'));readQuery();syncAdv();setSrcTab('file');setMode(mode);setStep(1);base=demo();src={kind:'bitmap',el:base,name:'demo'};applyLang();
 IDB.get().then(v=>{if(v&&v.blob&&isDemo)loadFile(new File([v.blob],v.name||'imagem',{type:v.blob.type}),true)});
 window.__fatiador={opts,layout,buildPdf,tile,mapPage,testPage,setImg:c=>setSource({kind:'bitmap',el:c,name:'teste'}),loadFile,makeBanner,makeMosaic,state:()=>({skip:[...skip],blank:[...blank],crop})};
 }
+
 </script>
 </body>
 </html>

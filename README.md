@@ -18,7 +18,7 @@ O resultado é um PDF pronto para imprimir em tamanho real. Tudo roda no navegad
 - Colar imagem com Ctrl+V e arrastar e soltar em qualquer lugar.
 
 **Tamanho e enquadramento**
-- Assistente em 3 passos: o que imprimir, tamanho na parede, papel.
+- Assistente em 4 etapas com ícones (imagem, tamanho, imprimir, montar), uma etapa por vez e a prévia mudando conforme a etapa.
 - Tamanho em cm ou por referência (porta, mesa, parede, pessoa), ou pelo número de folhas.
 - **Comparador de papel**: mostra quantas folhas cada opção gasta (A4, A3, Carta, retrato ou paisagem).
 - **Enquadrar**: girar, escolher proporção, dar zoom e arrastar para escolher o pedaço.

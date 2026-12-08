@@ -9,7 +9,7 @@ OUT = os.environ.get('OUT', os.path.join(ROOT, 'tests', 'out'))
 SVG = os.environ.get('SVG')
 
 async def stats(pg):
-    return await pg.evaluate("[...document.querySelectorAll('.stats b')].map(e=>e.textContent).join(' | ')")
+    return await pg.evaluate("[...document.querySelectorAll('#sFinal,#sPages,#sQ')].map(e=>e.textContent).join(' | ')")
 
 async def download(pg, sel, name):
     async with pg.expect_download(timeout=120000) as d:
@@ -27,11 +27,16 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL)
         await pg.wait_for_timeout(800)
+        # etapas visíveis
+        assert await pg.locator('.step[data-s="1"]').is_visible()
+        await pg.click('#next1')
         # modo por folhas, 4x3, com mapa
         await pg.click('#mSheets')
-        await pg.fill('#cols', '4'); await pg.fill('#rows', '3'); await pg.select_option('#orient', 'p')
+        await pg.fill('#cols', '4'); await pg.fill('#rows', '3'); await pg.evaluate("document.getElementById('orient').value='p'")
         await pg.wait_for_timeout(300)
         print('folhas:', await stats(pg))
+        await pg.click('[data-go="3"]')
+        assert await pg.locator('#cmp .paper').count() >= 2
         pdf = await download(pg, '#go', 'poster.pdf')
         n = len(PdfReader(pdf).pages)
         assert n == 13, f'esperava 13 páginas (mapa + 12), veio {n}'
@@ -44,25 +49,29 @@ async def main():
         tpdf = await download(pg, '#test', 'teste.pdf')
         assert len(PdfReader(tpdf).pages) == 1
         # ZIP
-        await pg.click('details:nth-of-type(2) summary')
+        await pg.click('#adv + details summary')
         z = await download(pg, '#zip', 'folhas.zip')
         assert len(zipfile.ZipFile(z).namelist()) == 12
         # modo tamanho + comparador
-        await pg.click('#mSize'); await pg.fill('#tw', '84'); await pg.fill('#th', '89'); await pg.wait_for_timeout(300)
+        await pg.click('[data-step="2"]'); await pg.click('#mSize'); await pg.fill('#tw', '84'); await pg.fill('#th', '89'); await pg.wait_for_timeout(300)
         print('tamanho:', await stats(pg))
+        await pg.click('[data-go="3"]')
         assert await pg.locator('#cmp button').count() >= 2
         # retícula
-        await pg.select_option('#effect', 'dots'); await pg.wait_for_timeout(300)
+        await pg.click('[data-for=effect] [data-val=dots]'); await pg.wait_for_timeout(300)
         pdf3 = await download(pg, '#go', 'reticula.pdf')
         assert len(PdfReader(pdf3).pages) > 1
-        await pg.select_option('#effect', 'none')
+        await pg.click('[data-for=effect] [data-val=none]')
         # faixa de texto
-        await pg.click('[data-src=text]'); await pg.click('#bGo'); await pg.wait_for_timeout(1500)
+        await pg.click('[data-step="1"]'); await pg.click('[data-src=text]'); await pg.click('#bGo'); await pg.wait_for_timeout(1500)
         print('faixa:', await stats(pg))
         # SVG com tamanho físico
         if SVG:
-            await pg.set_input_files('#file', SVG); await pg.wait_for_timeout(1500)
+            await pg.click('[data-src=file]'); await pg.set_input_files('#file', SVG); await pg.wait_for_timeout(1500)
             print('svg:', await stats(pg))
+        for st in ['1','2','3','4']:
+            await pg.click(f'[data-step="{st}"]'); await pg.wait_for_timeout(300)
+            await pg.screenshot(path=os.path.join(OUT, f'step-{st}.png'), full_page=True)
         for v in ['crop', 'wall', 'real', 'grid']:
             await pg.click(f'[data-v={v}]'); await pg.wait_for_timeout(300)
             await pg.screenshot(path=os.path.join(OUT, f'view-{v}.png'))
